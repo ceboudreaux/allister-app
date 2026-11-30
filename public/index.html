@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letter Match</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", system-ui, sans-serif;
+    background: radial-gradient(circle at 30% 18%, #e23b3b, #8b1018 62%, #4a070c 100%);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; user-select: none;
+  }
+  #app { text-align: center; width: min(92vw, 720px); position: relative; z-index: 1; }
+  .spark {
+    position: fixed; width: 8px; height: 8px; background: #ffd2a8;
+    border-radius: 50%; opacity: .4; animation: twinkle 2.4s infinite ease-in-out;
+  }
+  @keyframes twinkle { 50% { opacity: .12; transform: scale(.55); } }
+  h1 { font-size: clamp(1.4rem, 4vw, 2.2rem); letter-spacing: .04em; margin-bottom: 1.2rem; }
+  #card {
+    background: #c41e2a;
+    border: 4px solid #ffb4a4;
+    border-radius: 28px; padding: clamp(1.5rem, 5vw, 3rem);
+    box-shadow: 0 18px 50px rgba(40, 0, 0, .5), inset 0 0 0 3px #7a0e16;
+    min-height: 54vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1.2rem;
+    position: relative; overflow: hidden;
+  }
+  #card.good { animation: pop .55s ease; box-shadow: 0 0 55px #ff6b5a, 0 18px 50px rgba(40,0,0,.5); }
+  #card.oops { animation: wiggle .4s ease; }
+  @keyframes pop { 30% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  @keyframes wiggle { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+  #letter {
+    font-size: clamp(8rem, 32vw, 16rem); font-weight: 700; line-height: 1;
+    color: #fffaf4;
+    text-shadow: 0 0 28px rgba(255, 90, 70, .9), 0 8px 0 rgba(90, 8, 12, .45);
+    transition: color .2s, text-shadow .2s, transform .25s;
+    position: relative; z-index: 2;
+  }
+  #card.good #letter {
+    color: #ffe8e0;
+    text-shadow: 0 0 40px #ff3b2e, 0 0 80px #ff8a70, 0 8px 0 rgba(90, 8, 12, .45);
+    transform: scale(1.08);
+  }
+  #hint { font-size: clamp(1.1rem, 3.2vw, 1.6rem); color: #ffe8e0; min-height: 1.6em; position: relative; z-index: 2; }
+  #progress { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-bottom: .8rem; }
+  .dot { width: 22px; height: 22px; border-radius: 50%;
+    background: #7a0e16; border: 2px solid #ffb4a4; transition: background .25s; }
+  .dot.done { background: #ff5a4a; box-shadow: 0 0 10px #ff7a6a; }
+  button {
+    font: inherit; font-size: 1.5rem; padding: .7rem 1.8rem; border: 3px solid #7a0e16;
+    border-radius: 999px; background: #fffaf4; color: #8b1018; cursor: pointer;
+    font-weight: 700; position: relative; z-index: 2;
+  }
+  button:hover, button:focus { transform: scale(1.04); }
+  .burst { position: fixed; pointer-events: none; font-size: 2rem; animation: floatUp 1s ease-out forwards; z-index: 5; }
+  @keyframes floatUp { to { transform: translateY(-120px) scale(1.4); opacity: 0; } }
+  .hidden { display: none !important; }
+  #buddy {
+    position: absolute; bottom: 10px; right: 14px;
+    width: clamp(92px, 24vw, 156px); height: clamp(92px, 24vw, 156px);
+    opacity: 0; pointer-events: none; z-index: 3;
+  }
+  #buddy.show { animation: buddyIn .7s ease forwards; }
+  @keyframes buddyIn {
+    0% { opacity: 0; transform: translateY(24px) scale(.5) rotate(-12deg); }
+    55% { opacity: 1; transform: translateY(-8px) scale(1.12) rotate(6deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  }
+  #buddy svg, .fx svg, #finale svg { width: 100%; height: 100%; overflow: visible; }
+  .theme-stage { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+  .fx { position: absolute; }
+  .fx.rocket { width: 74px; height: 90px; animation: zoomBy 1.05s ease-in forwards; }
+  @keyframes zoomBy {
+    0% { left: -90px; bottom: 6%; transform: scale(.4) rotate(25deg); opacity: 0; }
+    18% { opacity: 1; }
+    100% { left: 108%; bottom: 68%; transform: scale(1.25) rotate(-10deg); opacity: 0; }
+  }
+  .fx.dinosaur { left: 6%; bottom: 4px; width: 100px; height: 90px; animation: stompIn .7s ease forwards; }
+  @keyframes stompIn {
+    0% { transform: translateY(40px) scale(.4); opacity: 0; }
+    60% { transform: translateY(-12px) scale(1.15); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .fx.robot { left: 8%; bottom: 6px; width: 90px; height: 90px; animation: botPop .7s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+  @keyframes botPop {
+    0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+    70% { transform: scale(1.18) rotate(8deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  button#go, button#again {
+    width: clamp(88px, 20vw, 128px); height: clamp(88px, 20vw, 128px);
+    padding: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .play-tri {
+    width: 0; height: 0;
+    border-top: 22px solid transparent;
+    border-bottom: 22px solid transparent;
+    border-left: 36px solid #8b1018;
+    margin-left: 8px;
+  }
+  .again-icon {
+    width: 42px; height: 42px;
+    border: 6px solid #8b1018;
+    border-radius: 50%;
+    border-right-color: transparent;
+    transform: rotate(45deg);
+    position: relative;
+  }
+  .again-icon::after {
+    content: "";
+    position: absolute; top: -12px; right: -8px;
+    border-left: 14px solid #8b1018;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    transform: rotate(70deg);
+  }
+  #hint { display: none; }
+  #finale { display: flex; gap: 16px; justify-content: center; align-items: flex-end; height: 120px; }
+  #finale span { width: 96px; height: 96px; animation: buddyIn .7s ease both; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="start">
+    <div id="card">
+      <button id="go" type="button" aria-label="Play"><span class="play-tri"></span></button>
+    </div>
+  </div>
+  <div id="play" class="hidden">
+    <div id="progress" aria-hidden="true"></div>
+    <div id="card">
+      <div class="theme-stage" id="stage"></div>
+      <div id="letter"></div>
+      <div id="buddy" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div id="done" class="hidden">
+    <div id="card">
+      <div id="letter" style="font-size: clamp(3.2rem,12vw,6rem)">★</div>
+      <div id="finale"></div>
+      <button id="again" type="button" aria-label="Play again"><span class="again-icon"></span></button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const TOTAL = 8;
+  const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const CHEERS = ["Yes!", "You got it!", "Nice!", "Wow!", "Great job!", "Yay!"];
+  const TRY = ["Almost! Try again.", "So close! Look again.", "You can do it!"];
+  const THEMES = ["robot", "dinosaur", "rocket"];
+  let round = 0, queue = [], target = "", locking = false, ctx, themeIdx = 0;
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const progress = $("#progress");
+  const playCard = $("#play #card");
+  const playLetter = $("#play #letter");
+  const playHint = $("#play #hint");
+  const stage = $("#stage");
+  const buddy = $("#buddy");
+
+  const SVG = {
+    robot: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect x="28" y="8" width="6" height="12" rx="3" fill="#ffe8e0"/><circle cx="31" cy="8" r="4" fill="#ffd166"/><rect x="18" y="20" width="44" height="32" rx="8" fill="#ffe8e0" stroke="#7a0e16" stroke-width="3"/><circle cx="32" cy="34" r="7" fill="#fff"/><circle cx="32" cy="34" r="3.5" fill="#c41e2a"/><circle cx="50" cy="34" r="7" fill="#fff"/><circle cx="50" cy="34" r="3.5" fill="#c41e2a"/><rect x="32" y="44" width="18" height="4" rx="2" fill="#7a0e16"/><rect x="24" y="54" width="32" height="16" rx="5" fill="#ffb4a4" stroke="#7a0e16" stroke-width="3"/><rect x="8" y="26" width="10" height="20" rx="4" fill="#ffd166"/><rect x="62" y="26" width="10" height="20" rx="4" fill="#ffd166"/></svg>',
+    dinosaur: '<svg viewBox="0 0 90 80" xmlns="http://www.w3.org/2000/svg"><path d="M18 58c0-16 10-28 28-30 2-10 12-16 20-12 4 2 6 8 4 12 8 4 14 14 12 24H18z" fill="#7dce7a" stroke="#2d6a32" stroke-width="3"/><circle cx="58" cy="28" r="4.5" fill="#fff"/><circle cx="59.2" cy="28" r="2.4" fill="#1a1a1a"/><path d="M70 34c6 1 10 4 12 2" fill="none" stroke="#2d6a32" stroke-width="3" stroke-linecap="round"/><path d="M22 50c-10 2-16 10-14 16" fill="none" stroke="#2d6a32" stroke-width="5" stroke-linecap="round"/><rect x="36" y="58" width="8" height="14" rx="3" fill="#5aa85a"/><rect x="50" y="58" width="8" height="14" rx="3" fill="#5aa85a"/><circle cx="34" cy="22" r="3.5" fill="#ffd166"/><circle cx="42" cy="16" r="3.5" fill="#ffd166"/><circle cx="50" cy="18" r="3" fill="#ffd166"/></svg>',
+    rocket: '<svg viewBox="0 0 70 90" xmlns="http://www.w3.org/2000/svg"><path d="M35 6c14 18 14 42 0 62-14-20-14-44 0-62z" fill="#ffe8e0" stroke="#7a0e16" stroke-width="3"/><circle cx="35" cy="32" r="8" fill="#7eb6ff" stroke="#7a0e16" stroke-width="2.5"/><path d="M22 48 L10 68 L28 58 Z" fill="#ffd166" stroke="#7a0e16" stroke-width="2.5"/><path d="M48 48 L60 68 L42 58 Z" fill="#ffd166" stroke="#7a0e16" stroke-width="2.5"/><path d="M28 68 Q35 84 42 68" fill="#ff9f1c" stroke="#e85d04" stroke-width="2"/><path d="M31 70 Q35 80 39 70" fill="#ffe566"/></svg>'
+  };
+
+  for (let i = 0; i < 20; i++) {
+    const s = document.createElement("div");
+    s.className = "spark";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.top = Math.random() * 100 + "vh";
+    s.style.animationDelay = Math.random() * 2 + "s";
+    document.body.appendChild(s);
+  }
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement("span");
+    d.className = "dot";
+    progress.appendChild(d);
+  }
+
+  function audio() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function tone(freq, dur, type, gain) {
+    const a = audio();
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.12, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + dur);
+  }
+  function happy() {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.14), i * 90));
+  }
+  function nudge() { tone(330, 0.16, "sine", 0.08); setTimeout(() => tone(280, 0.2, "sine", 0.08), 140); }
+  function fanfare() {
+    [523, 659, 784, 1046, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.15), i * 110));
+  }
+  function bursts() {
+    ["★", "✦", "●"].forEach((ch, i) => {
+      const b = document.createElement("div");
+      b.className = "burst";
+      b.textContent = ch;
+      b.style.left = 30 + Math.random() * 40 + "vw";
+      b.style.top = 40 + Math.random() * 20 + "vh";
+      b.style.color = ["#ffd2a8", "#ffe8e0", "#ff7a6a"][i % 3];
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 1100);
+    });
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function newQueue() {
+    return shuffle(LETTERS).slice(0, TOTAL);
+  }
+
+  function showTheme(name) {
+    stage.innerHTML = "";
+    buddy.classList.remove("show");
+    buddy.innerHTML = SVG[name];
+    void buddy.offsetWidth;
+    buddy.classList.add("show");
+    const fx = document.createElement("div");
+    fx.className = "fx " + name;
+    fx.innerHTML = SVG[name];
+    stage.appendChild(fx);
+    setTimeout(() => fx.remove(), 1200);
+  }
+
+  function showRound() {
+    locking = false;
+    target = queue[round];
+    playLetter.textContent = target;
+    playCard.classList.remove("good", "oops");
+    buddy.classList.remove("show");
+    stage.innerHTML = "";
+    [...progress.children].forEach((d, i) => d.classList.toggle("done", i < round));
+  }
+
+  function finish() {
+    $("#play").classList.add("hidden");
+    $("#done").classList.remove("hidden");
+    [...progress.children].forEach(d => d.classList.add("done"));
+    const finale = $("#finale");
+    finale.innerHTML = "";
+    THEMES.forEach((name, i) => {
+      const s = document.createElement("span");
+      s.innerHTML = SVG[name];
+      s.style.animationDelay = (i * 0.15) + "s";
+      finale.appendChild(s);
+    });
+    fanfare();
+    for (let i = 0; i < 8; i++) setTimeout(bursts, i * 120);
+  }
+
+  function onKey(e) {
+    if ($("#play").classList.contains("hidden") || locking) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (!/^[a-zA-Z]$/.test(k)) return;
+    e.preventDefault();
+    const got = k.toUpperCase();
+    if (got === target) {
+      locking = true;
+      playCard.classList.remove("oops");
+      playCard.classList.add("good");
+      const theme = THEMES[themeIdx % THEMES.length];
+      themeIdx++;
+      showTheme(theme);
+      happy();
+      bursts();
+      round++;
+      setTimeout(() => { round >= TOTAL ? finish() : showRound(); }, 1000);
+    } else {
+      playCard.classList.remove("oops");
+      void playCard.offsetWidth;
+      playCard.classList.add("oops");
+      nudge();
+    }
+  }
+
+  function start() {
+    audio();
+    round = 0;
+    themeIdx = 0;
+    queue = newQueue();
+    target = "";
+    $("#start").classList.add("hidden");
+    $("#done").classList.add("hidden");
+    $("#play").classList.remove("hidden");
+    showRound();
+  }
+  $("#go").addEventListener("click", start);
+  $("#again").addEventListener("click", start);
+  window.addEventListener("keydown", onKey);
+  window.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key !== " " && e.key !== "Enter") return;
+    if ($("#done").classList.contains("hidden")) return;
+    e.preventDefault();
+    start();
+  });
+})();
+</script>
+</body>
+</html>
