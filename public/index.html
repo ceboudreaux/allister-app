@@ -11,7 +11,7 @@
     font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", system-ui, sans-serif;
     background: radial-gradient(circle at 30% 18%, #e23b3b, #8b1018 62%, #4a070c 100%);
     color: #fff;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     overflow: hidden; user-select: none;
   }
   #app { text-align: center; width: min(92vw, 720px); position: relative; z-index: 1; }
@@ -123,9 +123,122 @@
   #hint { display: none; }
   #finale { display: flex; gap: 16px; justify-content: center; align-items: flex-end; height: 120px; }
   #finale span { width: 96px; height: 96px; animation: buddyIn .7s ease both; }
+
+  /* ---------- Settings (icon-only) ---------- */
+  #settings-btn {
+    position: fixed; top: 12px; right: 12px; z-index: 30;
+    width: 46px; height: 46px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; border: 2px solid rgba(255, 180, 164, .55);
+    background: rgba(74, 7, 12, .38); color: #ffd9cf;
+    opacity: .62; transition: opacity .2s, background .2s, transform .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #settings-btn:hover, #settings-btn:focus-visible { opacity: 1; transform: none; }
+  #settings-btn.open { opacity: 1; background: rgba(74, 7, 12, .7); }
+  #settings-btn svg { width: 26px; height: 26px; }
+  #settings-panel {
+    position: fixed; top: 66px; right: 12px; z-index: 30;
+    display: flex; flex-direction: column; gap: 12px; padding: 12px;
+    background: #6e0b13; border: 3px solid #ffb4a4; border-radius: 22px;
+    box-shadow: 0 14px 34px rgba(30, 0, 0, .55), inset 0 0 0 2px #4a070c;
+    transform-origin: top right; animation: panelIn .18s ease-out;
+  }
+  @keyframes panelIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+  .set-toggle {
+    position: relative; width: 72px; height: 72px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 18px; border: 3px solid #7a0e16;
+    transition: background .2s, color .2s, box-shadow .2s, opacity .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .set-toggle:hover, .set-toggle:focus { transform: none; }
+  .set-toggle svg.icon { width: 46px; height: 46px; }
+  .set-toggle .slash {
+    position: absolute; left: 50%; top: 50%; width: 78%; height: 5px;
+    border-radius: 3px; background: #ff8a7a; border: 1.5px solid #4a070c;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    display: none; pointer-events: none;
+  }
+  /* ON: lit cream key with a warm glow */
+  .set-toggle[aria-pressed="true"] {
+    background: #fffaf4; color: #8b1018;
+    box-shadow: 0 0 0 3px #ffd166, 0 0 22px rgba(255, 209, 102, .75), 0 5px 0 #c9a58f;
+  }
+  /* OFF: dimmed, crossed out */
+  .set-toggle[aria-pressed="false"] {
+    background: #4a070c; color: #a8524f; border-color: #5e0a11;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, .45);
+  }
+  .set-toggle[aria-pressed="false"] .slash { display: block; }
+
+  /* ---------- On-screen keyboard ---------- */
+  #keyboard {
+    --ku: clamp(22px, min(6.6vw, 9.5vh), 70px);
+    --kg: calc(var(--ku) * .14);
+    flex: 0 0 auto; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    gap: var(--kg);
+    padding: calc(var(--ku) * .22) 0 calc(var(--ku) * .34);
+    pointer-events: none; position: relative; z-index: 1;
+  }
+  .kb-row { display: flex; gap: var(--kg); }
+  /* Rows sit in a 10-key-wide block. Because each shorter row is centered, the natural offsets are
+     0.5 (A row) and 1.5 (Z row) key pitches; shift them back so the final offsets match a real
+     ANSI keyboard: A row +0.25, Z row +0.75 key pitches relative to Q. */
+  .kb-row.r2 { transform: translateX(calc((var(--ku) + var(--kg)) * -.25)); }
+  .kb-row.r3 { transform: translateX(calc((var(--ku) + var(--kg)) * -.75)); }
+  .kb-key {
+    width: var(--ku); height: var(--ku);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: calc(var(--ku) * .2);
+    background: linear-gradient(#fffdf9, #f6e3da);
+    color: #8b1018; border: 2px solid #7a0e16;
+    box-shadow: 0 calc(var(--ku) * .08) 0 #5a0a10, 0 calc(var(--ku) * .12) calc(var(--ku) * .18) rgba(30, 0, 0, .35);
+    font-weight: 700; font-size: calc(var(--ku) * .5); line-height: 1;
+    transition: background .12s, color .12s, box-shadow .12s, transform .12s;
+    position: relative;
+  }
+  .kb-key.target {
+    background: radial-gradient(circle at 50% 35%, #fff1b8, #ffd166 60%, #f5b52e);
+    color: #5a0a10; border-color: #fff6d0;
+    box-shadow: 0 0 0 calc(var(--ku) * .07) #fff6d0, 0 0 calc(var(--ku) * .55) rgba(255, 209, 102, .95),
+      0 calc(var(--ku) * .08) 0 #b9821a;
+    transform: translateY(calc(var(--ku) * -.05)) scale(1.1);
+    z-index: 2;
+    animation: targetPulse 1.3s ease-in-out infinite;
+  }
+  @keyframes targetPulse {
+    50% { box-shadow: 0 0 0 calc(var(--ku) * .1) #fffbe6, 0 0 calc(var(--ku) * .85) rgba(255, 220, 120, 1),
+      0 calc(var(--ku) * .08) 0 #b9821a; }
+  }
+  .kb-key.pressed { transform: translateY(calc(var(--ku) * .05)); box-shadow: 0 0 0 #5a0a10; }
+  .kb-key.miss {
+    background: #a3161f; color: #ffd9cf; border-color: #ff8a7a;
+    box-shadow: 0 0 0 calc(var(--ku) * .05) #ff8a7a, 0 calc(var(--ku) * .04) 0 #5a0a10;
+  }
+  .kb-key.hit {
+    background: #ffffff; color: #8b1018;
+    box-shadow: 0 0 0 calc(var(--ku) * .08) #ffffff, 0 0 calc(var(--ku) * .7) #fff;
+  }
+
+  /* Layout when the keyboard is on: the game area shrinks to the space above the keyboard,
+     and the card keeps its usual size and proportions (it only shrinks if that space is small). */
+  #app { flex: 0 1 auto; min-height: 0; }
+  body.kb-on #app { flex: 1 1 auto; display: flex; flex-direction: column; }
+  body.kb-on #app > div:not(.hidden) {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  body.kb-on #card { min-height: 0; height: 54vh; }
 </style>
 </head>
 <body>
+<button id="settings-btn" type="button" tabindex="-1" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settings-panel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.3 7.3 0 0 0-1.69-.98l-.38-2.65A.49.49 0 0 0 14 2h-4a.49.49 0 0 0-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1a.49.49 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46c.13.22.39.31.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.04.24.25.42.49.42h4c.24 0 .45-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.22.09.48 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.11-1.65zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
+<div id="settings-panel" class="hidden" role="group" aria-label="Settings">
+  <button id="toggle-keyboard" class="set-toggle" type="button" tabindex="-1" aria-label="On-screen keyboard" aria-pressed="false"><svg class="icon" viewBox="0 0 64 44" aria-hidden="true"><rect x="2" y="2" width="60" height="40" rx="7" fill="none" stroke="currentColor" stroke-width="3.5"/><g fill="currentColor"><rect x="8" y="9" width="7" height="6" rx="1.5"/><rect x="18" y="9" width="7" height="6" rx="1.5"/><rect x="28" y="9" width="7" height="6" rx="1.5"/><rect x="38" y="9" width="7" height="6" rx="1.5"/><rect x="48" y="9" width="8" height="6" rx="1.5"/><rect x="11" y="18" width="7" height="6" rx="1.5"/><rect x="21" y="18" width="7" height="6" rx="1.5"/><rect x="31" y="18" width="7" height="6" rx="1.5"/><rect x="41" y="18" width="7" height="6" rx="1.5"/><rect x="18" y="28" width="28" height="6" rx="1.5"/></g></svg><span class="slash" aria-hidden="true"></span></button>
+  <button id="toggle-celebrations" class="set-toggle" type="button" tabindex="-1" aria-label="Celebrations" aria-pressed="true"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 56 L20 22 L42 44 Z" fill="#ffd166" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M15 36 L24 45 M11 47 L17 53" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><g fill="currentColor"><circle cx="34" cy="14" r="3.5"/><circle cx="52" cy="24" r="3"/><circle cx="46" cy="8" r="2.5"/><rect x="40" y="22" width="5" height="5" rx="1" transform="rotate(25 42 24)"/></g><path d="M30 26c4-6 10-6 13-2M42 36c6-2 10 1 11 6M26 16c-2-5 1-9 5-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span class="slash" aria-hidden="true"></span></button>
+</div>
 <div id="app">
   <div id="start">
     <div id="card">
@@ -148,6 +261,7 @@
     </div>
   </div>
 </div>
+<div id="keyboard" class="hidden" aria-hidden="true"></div>
 <script>
 (function () {
   const TOTAL = 8;
@@ -169,6 +283,100 @@
     dinosaur: '<svg viewBox="0 0 90 80" xmlns="http://www.w3.org/2000/svg"><path d="M18 58c0-16 10-28 28-30 2-10 12-16 20-12 4 2 6 8 4 12 8 4 14 14 12 24H18z" fill="#7dce7a" stroke="#2d6a32" stroke-width="3"/><circle cx="58" cy="28" r="4.5" fill="#fff"/><circle cx="59.2" cy="28" r="2.4" fill="#1a1a1a"/><path d="M70 34c6 1 10 4 12 2" fill="none" stroke="#2d6a32" stroke-width="3" stroke-linecap="round"/><path d="M22 50c-10 2-16 10-14 16" fill="none" stroke="#2d6a32" stroke-width="5" stroke-linecap="round"/><rect x="36" y="58" width="8" height="14" rx="3" fill="#5aa85a"/><rect x="50" y="58" width="8" height="14" rx="3" fill="#5aa85a"/><circle cx="34" cy="22" r="3.5" fill="#ffd166"/><circle cx="42" cy="16" r="3.5" fill="#ffd166"/><circle cx="50" cy="18" r="3" fill="#ffd166"/></svg>',
     rocket: '<svg viewBox="0 0 70 90" xmlns="http://www.w3.org/2000/svg"><path d="M35 6c14 18 14 42 0 62-14-20-14-44 0-62z" fill="#ffe8e0" stroke="#7a0e16" stroke-width="3"/><circle cx="35" cy="32" r="8" fill="#7eb6ff" stroke="#7a0e16" stroke-width="2.5"/><path d="M22 48 L10 68 L28 58 Z" fill="#ffd166" stroke="#7a0e16" stroke-width="2.5"/><path d="M48 48 L60 68 L42 58 Z" fill="#ffd166" stroke="#7a0e16" stroke-width="2.5"/><path d="M28 68 Q35 84 42 68" fill="#ff9f1c" stroke="#e85d04" stroke-width="2"/><path d="M31 70 Q35 80 39 70" fill="#ffe566"/></svg>'
   };
+
+  /* ---------- Settings: on-screen keyboard + celebrations ---------- */
+  const SETTINGS_KEY = "allisterLetterSettings";
+  const settings = { keyboard: false, celebrations: true };
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      if (typeof saved.keyboard === "boolean") settings.keyboard = saved.keyboard;
+      if (typeof saved.celebrations === "boolean") settings.celebrations = saved.celebrations;
+    }
+  } catch (e) { /* storage unavailable: use defaults */ }
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
+  }
+
+  const settingsBtn = $("#settings-btn");
+  const settingsPanel = $("#settings-panel");
+  const kbToggle = $("#toggle-keyboard");
+  const celToggle = $("#toggle-celebrations");
+  const keyboard = $("#keyboard");
+
+  const KB_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+  KB_ROWS.forEach((row, i) => {
+    const r = document.createElement("div");
+    r.className = "kb-row r" + (i + 1);
+    row.split("").forEach(ch => {
+      const k = document.createElement("div");
+      k.className = "kb-key";
+      k.dataset.key = ch;
+      k.textContent = ch;
+      r.appendChild(k);
+    });
+    keyboard.appendChild(r);
+  });
+  const kbKey = (ch) => keyboard.querySelector('.kb-key[data-key="' + ch + '"]');
+
+  function isPlaying() { return !$("#play").classList.contains("hidden"); }
+
+  function updateKeyboardTarget() {
+    const show = settings.keyboard && isPlaying() ? target : "";
+    keyboard.querySelectorAll(".kb-key").forEach(k => k.classList.toggle("target", k.dataset.key === show));
+  }
+  function flashPressedKey(ch, correct) {
+    if (!settings.keyboard) return;
+    const k = kbKey(ch);
+    if (!k) return;
+    k.classList.remove("pressed", "miss", "hit");
+    void k.offsetWidth;
+    k.classList.add("pressed", correct ? "hit" : "miss");
+    clearTimeout(k._flashT);
+    k._flashT = setTimeout(() => k.classList.remove("pressed", "miss", "hit"), 450);
+  }
+
+  function applySettings() {
+    document.body.classList.toggle("kb-on", settings.keyboard);
+    keyboard.classList.toggle("hidden", !settings.keyboard);
+    kbToggle.setAttribute("aria-pressed", String(settings.keyboard));
+    celToggle.setAttribute("aria-pressed", String(settings.celebrations));
+    updateKeyboardTarget();
+  }
+  function setPanelOpen(open) {
+    settingsPanel.classList.toggle("hidden", !open);
+    settingsBtn.classList.toggle("open", open);
+    settingsBtn.setAttribute("aria-expanded", String(open));
+  }
+  // Keep focus off the settings controls so Space/Enter never re-trigger them.
+  [settingsBtn, kbToggle, celToggle].forEach(b => {
+    b.addEventListener("mousedown", e => e.preventDefault());
+    b.addEventListener("pointerdown", e => e.preventDefault());
+  });
+  settingsBtn.addEventListener("click", () => {
+    setPanelOpen(settingsPanel.classList.contains("hidden"));
+    settingsBtn.blur();
+  });
+  kbToggle.addEventListener("click", () => {
+    settings.keyboard = !settings.keyboard;
+    saveSettings(); applySettings(); kbToggle.blur();
+  });
+  celToggle.addEventListener("click", () => {
+    settings.celebrations = !settings.celebrations;
+    saveSettings(); applySettings(); celToggle.blur();
+    if (!settings.celebrations) clearCelebrationVisuals();
+  });
+  document.addEventListener("pointerdown", e => {
+    if (settingsPanel.classList.contains("hidden")) return;
+    if (settingsPanel.contains(e.target) || settingsBtn.contains(e.target)) return;
+    setPanelOpen(false);
+  });
+  function clearCelebrationVisuals() {
+    document.querySelectorAll(".burst").forEach(b => b.remove());
+    stage.innerHTML = "";
+    buddy.classList.remove("show");
+    playCard.classList.remove("good");
+  }
 
   for (let i = 0; i < 20; i++) {
     const s = document.createElement("div");
@@ -253,6 +461,7 @@
     buddy.classList.remove("show");
     stage.innerHTML = "";
     [...progress.children].forEach((d, i) => d.classList.toggle("done", i < round));
+    updateKeyboardTarget();
   }
 
   function finish() {
@@ -265,8 +474,11 @@
       const s = document.createElement("span");
       s.innerHTML = SVG[name];
       s.style.animationDelay = (i * 0.15) + "s";
+      if (!settings.celebrations) s.style.animation = "none";
       finale.appendChild(s);
     });
+    updateKeyboardTarget();
+    if (!settings.celebrations) return;
     fanfare();
     for (let i = 0; i < 8; i++) setTimeout(bursts, i * 120);
   }
@@ -278,17 +490,21 @@
     if (!/^[a-zA-Z]$/.test(k)) return;
     e.preventDefault();
     const got = k.toUpperCase();
-    if (got === target) {
+    const correct = got === target;
+    flashPressedKey(got, correct);
+    if (correct) {
       locking = true;
       playCard.classList.remove("oops");
-      playCard.classList.add("good");
       const theme = THEMES[themeIdx % THEMES.length];
       themeIdx++;
-      showTheme(theme);
-      happy();
-      bursts();
+      if (settings.celebrations) {
+        playCard.classList.add("good");
+        showTheme(theme);
+        happy();
+        bursts();
+      }
       round++;
-      setTimeout(() => { round >= TOTAL ? finish() : showRound(); }, 1000);
+      setTimeout(() => { round >= TOTAL ? finish() : showRound(); }, settings.celebrations ? 1000 : 450);
     } else {
       playCard.classList.remove("oops");
       void playCard.offsetWidth;
@@ -310,6 +526,7 @@
   }
   $("#go").addEventListener("click", start);
   $("#again").addEventListener("click", start);
+  applySettings();
   window.addEventListener("keydown", onKey);
   window.addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
