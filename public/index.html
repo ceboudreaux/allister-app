@@ -231,6 +231,108 @@
     display: flex; flex-direction: column; justify-content: center;
   }
   body.kb-on #card { min-height: 0; height: 54vh; }
+
+  /* ---------- Level picker (icon-only) ---------- */
+  #card.picker { flex-direction: row; flex-wrap: wrap; gap: clamp(1rem, 4vw, 2.4rem); }
+  button#go-typing, button#t-replay, button#t-next {
+    width: clamp(88px, 20vw, 128px); height: clamp(88px, 20vw, 128px);
+    padding: 0; display: flex; align-items: center; justify-content: center;
+  }
+  button#go, button#go-typing { width: clamp(118px, 27vw, 176px); height: clamp(118px, 27vw, 176px); }
+  button#go-typing { width: clamp(140px, 33vw, 214px); }
+  .letter-icon { font-size: clamp(4.2rem, 12vw, 6.6rem); font-weight: 700; line-height: 1; color: #8b1018; }
+  .hands-icon { width: 84%; height: 84%; }
+
+  /* ---------- Typing level ---------- */
+  #home-btn {
+    position: fixed; top: 12px; left: 12px; z-index: 30;
+    width: 46px; height: 46px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; border: 2px solid rgba(255, 180, 164, .55);
+    background: rgba(74, 7, 12, .38); color: #ffd9cf;
+    opacity: .62; transition: opacity .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #home-btn:hover, #home-btn:focus-visible { opacity: 1; transform: none; }
+  #home-btn svg { width: 26px; height: 26px; }
+  #app2 { text-align: center; width: min(94vw, 760px); position: relative; z-index: 1;
+    flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #app2 > div:not(.hidden) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  #t-lessons { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 4; display: flex; gap: 5px; padding: 5px 12px 6px;
+    background: rgba(74, 7, 12, .45); border: 2px solid rgba(255, 180, 164, .45); border-top: 0; border-radius: 0 0 14px 14px; }
+  .ldot { width: 10px; height: 10px; border-radius: 50%; background: rgba(74, 7, 12, .55); border: 2px solid #ffb4a4; }
+  .ldot.passed { background: #ffd166; border-color: #fff1b8; }
+  .ldot.now { background: #fffaf4; box-shadow: 0 0 8px #fff; transform: scale(1.35); }
+  #t-progress { display: flex; gap: .45rem; justify-content: center; flex-wrap: wrap; margin-bottom: .5rem; flex: 0 0 auto; }
+  #t-progress .dot { width: 18px; height: 18px; }
+  #t-progress .dot.miss { background: #ffb4a4; }
+  #typing #card, #typing-done #card { flex: 1 1 auto; min-height: 0; padding: clamp(.4rem, 1.6vh, 1.4rem); }
+  #t-letter {
+    font-size: clamp(3.6rem, 17vh, 10rem); font-weight: 700; line-height: 1;
+    color: #fffaf4; text-shadow: 0 0 28px rgba(255, 90, 70, .9), 0 8px 0 rgba(90, 8, 12, .45);
+    transition: color .2s, transform .25s; position: relative; z-index: 2;
+    display: flex; gap: .3em; align-items: center; justify-content: center;
+  }
+  #typing #card.good #t-letter { color: #ffe8e0; text-shadow: 0 0 40px #ff3b2e, 0 0 80px #ff8a70, 0 8px 0 rgba(90, 8, 12, .45); transform: scale(1.08); }
+  #t-letter .pair { padding: 0 .14em .04em; border-radius: .2em; transition: background .2s; }
+  #t-letter .pair.lit { background: var(--fc); color: #2a0407; text-shadow: none; }
+  #t-buddy {
+    position: absolute; bottom: 8px; right: 12px;
+    width: clamp(64px, 14vh, 130px); height: clamp(64px, 14vh, 130px);
+    opacity: 0; pointer-events: none; z-index: 3;
+  }
+  #t-buddy.show { animation: buddyIn .7s ease forwards; }
+  #t-buddy svg { width: 100%; height: 100%; overflow: visible; }
+  #t-stars { font-size: clamp(2.6rem, 9vh, 5rem); line-height: 1; letter-spacing: .12em; color: #ffd166;
+    text-shadow: 0 0 22px rgba(255, 209, 102, .8), 0 5px 0 rgba(90, 8, 12, .45); position: relative; z-index: 2; }
+  #t-finale { display: flex; gap: 14px; justify-content: center; align-items: flex-end; height: clamp(56px, 13vh, 110px); position: relative; z-index: 2; }
+  #t-finale span { width: clamp(52px, 12vh, 96px); height: clamp(52px, 12vh, 96px); animation: buddyIn .7s ease both; }
+  #t-finale svg { width: 100%; height: 100%; overflow: visible; }
+  .done-btns { display: flex; gap: clamp(1rem, 4vw, 2.2rem); justify-content: center; position: relative; z-index: 2; }
+  #t-next.locked { display: none; }
+
+  /* Keyboard in the typing level: the target key takes its finger's color */
+  body.typing-on #keyboard { --ku: clamp(20px, min(6.6vw, 8.2vh), 64px); padding-bottom: calc(var(--ku) * .16); }
+  .kb-key .bump { display: none; }
+  body.typing-on .kb-key .bump {
+    display: block; position: absolute; left: 28%; right: 28%; bottom: calc(var(--ku) * .1);
+    height: max(2px, calc(var(--ku) * .055)); border-radius: 3px; background: #5a0a10; opacity: .55;
+  }
+  body.typing-on .kb-key.ttarget {
+    background: var(--fc);
+    color: #2a0407; border-color: #fffaf4;
+    box-shadow: 0 0 0 calc(var(--ku) * .08) #fffaf4, 0 0 calc(var(--ku) * .6) var(--fc),
+      0 calc(var(--ku) * .08) 0 rgba(40, 0, 0, .55);
+    transform: translateY(calc(var(--ku) * -.05)) scale(1.12);
+    z-index: 2;
+    animation: tPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes tPulse { 50% { transform: translateY(calc(var(--ku) * -.05)) scale(1.2); } }
+
+  /* Hands */
+  #hands { flex: 0 0 auto; width: 100%; display: flex; justify-content: center; pointer-events: none; z-index: 1;
+    padding-bottom: 4px; }
+  #hands svg { height: clamp(70px, 21vh, 210px); width: auto; max-width: 96vw; overflow: visible; }
+  #hands .fing { transition: opacity .2s; }
+  #hands .fing .f-shape { fill: var(--fc); stroke: #4a070c; stroke-width: 3; stroke-linejoin: round; }
+  #hands .fing.dim { opacity: .45; }
+  #hands .fing.active { animation: fingerTap .9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  #hands .fing.active .f-shape, #hands .fing.rest .f-shape { stroke: #fffaf4; stroke-width: 5; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--fc)); }
+  #hands .fing.rest .f-shape { filter: drop-shadow(0 0 5px #fff); }
+  @keyframes fingerTap { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-12px) scale(1.06); } }
+  #hands .palm, #hands .thumb { fill: #ffd9c7; stroke: #4a070c; stroke-width: 3; stroke-linejoin: round; }
+  /* Typing layout: leave room at the top for the home button, lesson tab and settings gear,
+     so they never sit on the card (which holds the target letter). */
+  body.typing-on { padding-top: 66px; }
+  body.typing-on #t-progress { margin-top: 2px; }
+  @media (max-width: 600px) {
+    body.typing-on { padding-top: 92px; }
+    body.typing-on #t-lessons { top: 62px; border-top: 2px solid rgba(255, 180, 164, .45); border-radius: 14px; }
+  }
+  @media (max-height: 520px) {
+    #hands svg { height: clamp(44px, 15vh, 80px); }
+    #t-lessons { margin: 2px 0; }
+  }
 </style>
 </head>
 <body>
@@ -241,8 +343,9 @@
 </div>
 <div id="app">
   <div id="start">
-    <div id="card">
-      <button id="go" type="button" aria-label="Play"><span class="play-tri"></span></button>
+    <div id="card" class="picker">
+      <button id="go" type="button" tabindex="-1" aria-label="Letter game"><span class="letter-icon" aria-hidden="true">A</span></button>
+      <button id="go-typing" type="button" tabindex="-1" aria-label="Typing level"><svg class="hands-icon" viewBox="0 0 120 80" aria-hidden="true"><g fill="#fffaf4" stroke="#7a0e16" stroke-width="3"><rect x="6" y="6" width="108" height="40" rx="7"/><rect x="10" y="50" width="34" height="26" rx="12"/><rect x="76" y="50" width="34" height="26" rx="12"/></g><g fill="#8b1018"><rect x="13" y="12" width="8" height="7" rx="2"/><rect x="25" y="12" width="8" height="7" rx="2"/><rect x="37" y="12" width="8" height="7" rx="2"/><rect x="49" y="12" width="8" height="7" rx="2"/><rect x="61" y="12" width="8" height="7" rx="2"/><rect x="73" y="12" width="8" height="7" rx="2"/><rect x="85" y="12" width="8" height="7" rx="2"/><rect x="97" y="12" width="8" height="7" rx="2"/><rect x="19" y="23" width="8" height="7" rx="2"/><rect x="31" y="23" width="8" height="7" rx="2"/><rect x="43" y="23" width="8" height="7" rx="2"/><rect x="55" y="23" width="8" height="7" rx="2"/><rect x="67" y="23" width="8" height="7" rx="2"/><rect x="79" y="23" width="8" height="7" rx="2"/><rect x="91" y="23" width="8" height="7" rx="2"/><rect x="34" y="34" width="52" height="7" rx="2"/></g><g fill="#ffb4a4" stroke="#7a0e16" stroke-width="2.5"><rect x="14" y="40" width="6" height="18" rx="3"/><rect x="21" y="36" width="6" height="22" rx="3"/><rect x="28" y="38" width="6" height="20" rx="3"/><rect x="35" y="42" width="6" height="16" rx="3"/><rect x="79" y="42" width="6" height="16" rx="3"/><rect x="86" y="38" width="6" height="20" rx="3"/><rect x="93" y="36" width="6" height="22" rx="3"/><rect x="100" y="40" width="6" height="18" rx="3"/></g></svg></button>
     </div>
   </div>
   <div id="play" class="hidden">
@@ -261,7 +364,30 @@
     </div>
   </div>
 </div>
+<button id="home-btn" class="hidden" type="button" tabindex="-1" aria-label="Back to levels"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 3 2.5 11.2a1 1 0 0 0 .66 1.75H5v7.05c0 .55.45 1 1 1h4v-6h4v6h4c.55 0 1-.45 1-1v-7.05h1.84a1 1 0 0 0 .66-1.75z"/></svg></button>
+<div id="app2" class="hidden">
+  <div id="typing">
+    <div id="t-lessons" aria-hidden="true"></div>
+    <div id="t-progress" aria-hidden="true"></div>
+    <div id="card">
+      <div class="theme-stage" id="t-stage"></div>
+      <div id="t-letter"></div>
+      <div id="t-buddy" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div id="typing-done" class="hidden">
+    <div id="card">
+      <div id="t-stars" aria-hidden="true"></div>
+      <div id="t-finale" aria-hidden="true"></div>
+      <div class="done-btns">
+        <button id="t-replay" type="button" tabindex="-1" aria-label="Play this lesson again"><span class="again-icon"></span></button>
+        <button id="t-next" type="button" tabindex="-1" aria-label="Next lesson"><span class="play-tri"></span></button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="keyboard" class="hidden" aria-hidden="true"></div>
+<div id="hands" class="hidden" aria-hidden="true"></div>
 <script>
 (function () {
   const TOTAL = 8;
@@ -337,8 +463,9 @@
   }
 
   function applySettings() {
-    document.body.classList.toggle("kb-on", settings.keyboard);
-    keyboard.classList.toggle("hidden", !settings.keyboard);
+    const typingOn = document.body.classList.contains("typing-on");
+    document.body.classList.toggle("kb-on", settings.keyboard && !typingOn);
+    keyboard.classList.toggle("hidden", !(settings.keyboard || typingOn));
     kbToggle.setAttribute("aria-pressed", String(settings.keyboard));
     celToggle.setAttribute("aria-pressed", String(settings.celebrations));
     updateKeyboardTarget();
@@ -485,6 +612,7 @@
 
   function onKey(e) {
     if ($("#play").classList.contains("hidden") || locking) return;
+    if (!app2.classList.contains("hidden")) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (!/^[a-zA-Z]$/.test(k)) return;
@@ -526,12 +654,396 @@
   }
   $("#go").addEventListener("click", start);
   $("#again").addEventListener("click", start);
+
+  /* ======================= Typing level (two-hand lessons) ======================= */
+  const TYPING_KEY = "allisterTypingProgress";
+  // Finger ids: LP left pinky, LR left ring, LM left middle, LI left index,
+  //             RI right index, RM right middle, RR right ring, RP right pinky.
+  const FINGER_OF = {
+    Q: "LP", A: "LP", Z: "LP",
+    W: "LR", S: "LR", X: "LR",
+    E: "LM", D: "LM", C: "LM",
+    R: "LI", F: "LI", V: "LI", T: "LI", G: "LI", B: "LI",
+    Y: "RI", H: "RI", N: "RI", U: "RI", J: "RI", M: "RI",
+    I: "RM", K: "RM",
+    O: "RR", L: "RR",
+    P: "RP"
+  };
+  const FINGER_COLOR = {
+    LP: "#ff7ad9", LR: "#ff9f43", LM: "#ffe14d", LI: "#6ee06e",
+    RI: "#3ec6ff", RM: "#a78bfa", RR: "#5eead4", RP: "#d4a373"
+  };
+  // Lessons. known = keys introduced so far (used for review). Semicolon is never used.
+  const LESSONS = [
+    { home: true, newKeys: [], known: ["F", "J"] },
+    { newKeys: ["F", "J"], known: ["F", "J"] },
+    { newKeys: ["D", "K"], known: ["F", "J", "D", "K"] },
+    { newKeys: ["S", "L"], known: ["F", "J", "D", "K", "S", "L"] },
+    { newKeys: ["A"], known: ["F", "J", "D", "K", "S", "L", "A"] },
+    { newKeys: ["G", "H"], known: ["A", "S", "D", "F", "G", "H", "J", "K", "L"] },
+    { newKeys: ["R", "U"], known: ["A","S","D","F","G","H","J","K","L","R","U"] },
+    { newKeys: ["T", "Y"], known: ["A","S","D","F","G","H","J","K","L","R","U","T","Y"] },
+    { newKeys: ["E", "I"], known: ["A","S","D","F","G","H","J","K","L","R","U","T","Y","E","I"] },
+    { newKeys: ["W", "O"], known: ["A","S","D","F","G","H","J","K","L","R","U","T","Y","E","I","W","O"] },
+    { newKeys: ["Q", "P"], known: ["A","S","D","F","G","H","J","K","L","R","U","T","Y","E","I","W","O","Q","P"] },
+    { newKeys: ["V", "N"], known: ["A","S","D","F","G","H","J","K","L","R","U","T","Y","E","I","W","O","Q","P","V","N"] },
+    { newKeys: ["B", "M"], known: ["A","S","D","F","G","H","J","K","L","R","U","T","Y","E","I","W","O","Q","P","V","N","B","M"] },
+    { newKeys: ["C"], known: ["A","S","D","F","G","H","J","K","L","R","U","T","Y","E","I","W","O","Q","P","V","N","B","M","C"] },
+    { newKeys: ["X", "Z"], known: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("") }
+  ];
+  const ROUND_LEN = 8;
+
+  const typing = { active: false, lesson: 0, queue: [], pos: 0, results: [], locking: false, themeIdx: 0, repeats: 0, lastPassed: false, canAdvance: false };
+  const tprog = { unlocked: 0, current: 0, passed: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(TYPING_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      if (Number.isInteger(saved.unlocked)) tprog.unlocked = Math.max(0, Math.min(LESSONS.length - 1, saved.unlocked));
+      if (Number.isInteger(saved.current)) tprog.current = Math.max(0, Math.min(tprog.unlocked, saved.current));
+      if (Array.isArray(saved.passed)) tprog.passed = saved.passed.filter(n => Number.isInteger(n) && n >= 0 && n < LESSONS.length);
+    }
+  } catch (e) { /* storage unavailable */ }
+  function saveTyping() {
+    try { localStorage.setItem(TYPING_KEY, JSON.stringify(tprog)); } catch (e) { /* ignore */ }
+  }
+
+  const app2 = $("#app2");
+  const typingScreen = $("#typing");
+  const typingDone = $("#typing-done");
+  const tLetter = $("#t-letter");
+  const tCard = $("#typing #card");
+  const tStage = $("#t-stage");
+  const tBuddy = $("#t-buddy");
+  const tProgress = $("#t-progress");
+  const tLessons = $("#t-lessons");
+  const hands = $("#hands");
+  const homeBtn = $("#home-btn");
+  const goTyping = $("#go-typing");
+  const tReplay = $("#t-replay");
+  const tNext = $("#t-next");
+
+  // Bump marks on F and J (hidden unless the typing level is showing).
+  ["F", "J"].forEach(ch => { const b = document.createElement("span"); b.className = "bump"; kbKey(ch).appendChild(b); });
+
+  // Lesson dots
+  LESSONS.forEach(() => { const d = document.createElement("span"); d.className = "ldot"; tLessons.appendChild(d); });
+  function drawLessonDots() {
+    [...tLessons.children].forEach((d, i) => {
+      d.classList.toggle("passed", tprog.passed.includes(i));
+      d.classList.toggle("now", i === typing.lesson);
+    });
+  }
+
+  // Hands drawing. Finger x positions line up with the home-row keys.
+  function buildHands() {
+    const P = 46; // key pitch in SVG units (key 40 + gap ~6)
+    const keyX = { A: 0, S: 1, D: 2, F: 3, G: 4, H: 5, J: 6, K: 7, L: 8, ";": 9 };
+    // Home row starts 0.25 pitch right of Q; Q row spans 10 keys. Center the drawing on the Q row.
+    const rowStart = 0.25 * P;
+    const totalW = 10 * 40 + 9 * 6;
+    const cx = (k) => rowStart + keyX[k] * P + 20;
+    const fingers = [
+      ["LP", "A", 78], ["LR", "S", 50], ["LM", "D", 36], ["LI", "F", 58],
+      ["RI", "J", 58], ["RM", "K", 36], ["RR", "L", 50], ["RP", ";", 78]
+    ];
+    const fw = 30;
+    let out = '<svg viewBox="0 0 ' + totalW + ' 190" xmlns="http://www.w3.org/2000/svg">';
+    // palms
+    out += '<path class="palm" d="M' + (cx("A") - 24) + ' 118 Q' + (cx("A") - 30) + ' 186 ' + (cx("S") + 4) + ' 188 L' + (cx("F") + 30) + ' 188 Q' + (cx("F") + 44) + ' 170 ' + (cx("F") + 30) + ' 118 Z"/>';
+    out += '<path class="palm" d="M' + (cx("J") - 30) + ' 118 Q' + (cx("J") - 44) + ' 170 ' + (cx("J") - 30) + ' 188 L' + (cx("L") - 4) + ' 188 Q' + (cx(";") + 30) + ' 186 ' + (cx(";") + 24) + ' 118 Z"/>';
+    // thumbs
+    out += '<path class="thumb" d="M' + (cx("F") + 22) + ' 140 Q' + (cx("F") + 62) + ' 118 ' + (cx("F") + 66) + ' 140 Q' + (cx("F") + 62) + ' 160 ' + (cx("F") + 26) + ' 168 Z"/>';
+    out += '<path class="thumb" d="M' + (cx("J") - 22) + ' 140 Q' + (cx("J") - 62) + ' 118 ' + (cx("J") - 66) + ' 140 Q' + (cx("J") - 62) + ' 160 ' + (cx("J") - 26) + ' 168 Z"/>';
+    fingers.forEach(([id, k, top]) => {
+      const x = cx(k) - fw / 2;
+      out += '<g class="fing dim" data-finger="' + id + '" style="--fc:' + FINGER_COLOR[id] + '">' +
+        '<rect class="f-shape" x="' + x + '" y="' + top + '" width="' + fw + '" height="' + (150 - top) + '" rx="' + (fw / 2) + '"/>' +
+        '<path d="M' + (x + 7) + ' ' + (top + 15) + ' Q' + (x + fw / 2) + ' ' + (top + 10) + ' ' + (x + fw - 7) + ' ' + (top + 15) + '" fill="none" stroke="rgba(74,7,12,.35)" stroke-width="2.5" stroke-linecap="round"/>' +
+        '</g>';
+    });
+    out += '</svg>';
+    hands.innerHTML = out;
+  }
+  buildHands();
+
+  function setHands(activeFingers, resting) {
+    hands.querySelectorAll(".fing").forEach(f => {
+      const on = activeFingers.includes(f.dataset.finger);
+      f.classList.toggle("active", on && !resting);
+      f.classList.toggle("rest", on && !!resting);
+      f.classList.toggle("dim", !on);
+    });
+  }
+
+  function typingVisible() { return !app2.classList.contains("hidden"); }
+  function typingPlaying() { return typingVisible() && !typingScreen.classList.contains("hidden"); }
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function buildTypingRound(idx) {
+    const L = LESSONS[idx];
+    if (L.home) return [{ k: "F", orig: true }, { k: "J", orig: true }];
+    const review = L.known.filter(k => !L.newKeys.includes(k));
+    const seq = [];
+    // Each new key 3 times near the start, alternating between new keys.
+    for (let r = 0; r < 3; r++) L.newKeys.forEach(k => seq.push(k));
+    if (!review.length) {
+      while (seq.length < ROUND_LEN) seq.push(pick(L.newKeys));
+      // shuffle but keep the very first item a new key (always true)
+      const tail = shuffle(seq.slice(1));
+      return [seq[0]].concat(tail).slice(0, ROUND_LEN).map(k => ({ k, orig: true }));
+    }
+    const intro = seq.slice(0, Math.min(seq.length, 6));
+    const newTarget = Math.round(ROUND_LEN * 0.6);
+    const rest = [];
+    let newCount = intro.length;
+    while (intro.length + rest.length < ROUND_LEN) {
+      if (newCount < newTarget) { rest.push(pick(L.newKeys)); newCount++; }
+      else rest.push(pick(review));
+    }
+    return intro.concat(shuffle(rest)).map(k => ({ k, orig: true }));
+  }
+
+  function drawTypingProgress() {
+    const orig = typing.queue.filter(q => q.orig);
+    tProgress.innerHTML = "";
+    orig.forEach((q, i) => {
+      const d = document.createElement("span");
+      d.className = "dot" + (q.state === "first" ? " done" : q.state === "miss" ? " miss" : "");
+      tProgress.appendChild(d);
+    });
+  }
+
+  function showTypingTarget() {
+    const L = LESSONS[typing.lesson];
+    keyboard.querySelectorAll(".kb-key").forEach(k => k.classList.remove("ttarget", "thome"));
+    tLetter.innerHTML = "";
+    if (!typingPlaying()) { setHands([], false); return; }
+    if (L.home) {
+      ["F", "J"].forEach(ch => {
+        const span = document.createElement("span");
+        span.className = "pair";
+        span.textContent = ch;
+        span.style.setProperty("--fc", FINGER_COLOR[FINGER_OF[ch]]);
+        if (typing.queue[typing.pos] && typing.queue[typing.pos].k === ch) span.classList.add("lit");
+        tLetter.appendChild(span);
+      });
+      ["F", "J"].forEach(ch => kbKey(ch).classList.add("thome"));
+      const cur = typing.queue[typing.pos];
+      if (cur) {
+        const key = kbKey(cur.k);
+        key.style.setProperty("--fc", FINGER_COLOR[FINGER_OF[cur.k]]);
+        key.classList.add("ttarget");
+      }
+      setHands(["LI", "RI"], false);
+      return;
+    }
+    const cur = typing.queue[typing.pos];
+    if (!cur) return;
+    tLetter.textContent = cur.k;
+    const finger = FINGER_OF[cur.k];
+    const key = kbKey(cur.k);
+    key.style.setProperty("--fc", FINGER_COLOR[finger]);
+    key.classList.add("ttarget");
+    setHands([finger], false);
+  }
+
+  function startLesson(idx) {
+    typing.lesson = idx;
+    tprog.current = idx;
+    saveTyping();
+    typing.queue = buildTypingRound(idx);
+    typing.pos = 0;
+    typing.locking = false;
+    typingScreen.classList.remove("hidden");
+    typingDone.classList.add("hidden");
+    tCard.classList.remove("good", "oops");
+    tBuddy.classList.remove("show");
+    tStage.innerHTML = "";
+    drawLessonDots();
+    drawTypingProgress();
+    showTypingTarget();
+  }
+
+  function enterTyping() {
+    audio();
+    typing.active = true;
+    typing.repeats = 0;
+    $("#start").classList.add("hidden");
+    $("#play").classList.add("hidden");
+    $("#done").classList.add("hidden");
+    app2.classList.remove("hidden");
+    homeBtn.classList.remove("hidden");
+    document.body.classList.add("typing-on");
+    keyboard.classList.remove("hidden");
+    hands.classList.remove("hidden");
+    startLesson(tprog.current);
+  }
+
+  function goHome() {
+    typing.active = false;
+    app2.classList.add("hidden");
+    typingDone.classList.add("hidden");
+    homeBtn.classList.add("hidden");
+    document.body.classList.remove("typing-on");
+    hands.classList.add("hidden");
+    keyboard.querySelectorAll(".kb-key").forEach(k => k.classList.remove("ttarget", "thome"));
+    $("#play").classList.add("hidden");
+    $("#done").classList.add("hidden");
+    $("#start").classList.remove("hidden");
+    target = "";
+    applySettings();
+  }
+
+  function showTypingTheme() {
+    const name = THEMES[typing.themeIdx % THEMES.length];
+    typing.themeIdx++;
+    tStage.innerHTML = "";
+    tBuddy.classList.remove("show");
+    tBuddy.innerHTML = SVG[name];
+    void tBuddy.offsetWidth;
+    tBuddy.classList.add("show");
+    const fx = document.createElement("div");
+    fx.className = "fx " + name;
+    fx.innerHTML = SVG[name];
+    tStage.appendChild(fx);
+    setTimeout(() => fx.remove(), 1200);
+  }
+
+  function flashTypingKey(ch, correct) {
+    const k = kbKey(ch);
+    if (!k) return;
+    k.classList.remove("pressed", "miss", "hit");
+    void k.offsetWidth;
+    k.classList.add("pressed", correct ? "hit" : "miss");
+    clearTimeout(k._flashT);
+    k._flashT = setTimeout(() => k.classList.remove("pressed", "miss", "hit"), 450);
+  }
+
+  function finishLesson() {
+    const L = LESSONS[typing.lesson];
+    const orig = typing.queue.filter(q => q.orig);
+    const first = orig.filter(q => q.state === "first").length;
+    const ratio = first / orig.length;
+    const passed = L.home || first >= Math.ceil(orig.length * 5 / 8);
+    if (passed) {
+      if (!tprog.passed.includes(typing.lesson)) tprog.passed.push(typing.lesson);
+      typing.repeats = 0;
+    } else {
+      typing.repeats++;
+    }
+    // Already-unlocked lessons (replays) always offer the next lesson, even after a weak round.
+    const canAdvance = passed || typing.repeats >= 3 || typing.lesson < tprog.unlocked; // original try + two repeats, then move on anyway
+    const nextIdx = Math.min(typing.lesson + 1, LESSONS.length - 1);
+    if (canAdvance && nextIdx > tprog.unlocked) tprog.unlocked = nextIdx;
+    typing.lastPassed = passed;
+    typing.canAdvance = canAdvance;
+    // Where to resume next time: next lesson if he may advance, else this one.
+    tprog.current = canAdvance ? nextIdx : typing.lesson;
+    if (canAdvance && typing.lesson === LESSONS.length - 1) tprog.current = typing.lesson;
+    saveTyping();
+
+    const stars = ratio >= 0.875 ? 3 : ratio >= 0.625 ? 2 : 1;
+    $("#t-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+    const finale = $("#t-finale");
+    finale.innerHTML = "";
+    THEMES.forEach((name, i) => {
+      const s = document.createElement("span");
+      s.innerHTML = SVG[name];
+      s.style.animationDelay = (i * 0.15) + "s";
+      if (!settings.celebrations) s.style.animation = "none";
+      finale.appendChild(s);
+    });
+    const isLast = typing.lesson === LESSONS.length - 1;
+    tNext.classList.toggle("locked", !canAdvance || isLast);
+    tNext.dataset.next = String(nextIdx);
+    typingScreen.classList.add("hidden");
+    typingDone.classList.remove("hidden");
+    keyboard.querySelectorAll(".kb-key").forEach(k => k.classList.remove("ttarget", "thome"));
+    setHands([], false);
+    drawLessonDots();
+    if (!settings.celebrations) return;
+    fanfare();
+    for (let i = 0; i < 8; i++) setTimeout(bursts, i * 120);
+  }
+
+  function onTypingKey(e) {
+    if (!typingPlaying() || typing.locking) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (!/^[a-zA-Z]$/.test(k)) return;
+    e.preventDefault();
+    const got = k.toUpperCase();
+    const cur = typing.queue[typing.pos];
+    if (!cur) return;
+    const correct = got === cur.k;
+    flashTypingKey(got, correct);
+    if (correct) {
+      typing.locking = true;
+      if (cur.orig && !cur.missed) cur.state = "first";
+      else if (cur.orig) cur.state = "miss";
+      tCard.classList.remove("oops");
+      if (settings.celebrations) {
+        tCard.classList.add("good");
+        showTypingTheme();
+        happy();
+        bursts();
+      }
+      drawTypingProgress();
+      setTimeout(() => {
+        typing.pos++;
+        typing.locking = false;
+        tCard.classList.remove("good");
+        tBuddy.classList.remove("show");
+        tStage.innerHTML = "";
+        if (typing.pos >= typing.queue.length) finishLesson();
+        else showTypingTarget();
+      }, settings.celebrations ? 1000 : 450);
+    } else {
+      if (cur.orig) cur.missed = true;
+      // Bring the missed letter back 2 or 3 letters later.
+      const at = Math.min(typing.queue.length, typing.pos + 3 + Math.floor(Math.random() * 2));
+      if (!LESSONS[typing.lesson].home && !typing.queue.slice(typing.pos + 1, at + 1).some(q => q.k === cur.k && !q.orig)) {
+        typing.queue.splice(at, 0, { k: cur.k, orig: false });
+      }
+      tCard.classList.remove("oops");
+      void tCard.offsetWidth;
+      tCard.classList.add("oops");
+      nudge();
+      // Pulse the correct finger again as a hint.
+      const f = LESSONS[typing.lesson].home ? null : hands.querySelector('.fing[data-finger="' + FINGER_OF[cur.k] + '"]');
+      if (f) { f.classList.remove("active"); void f.getBoundingClientRect(); f.classList.add("active"); }
+    }
+  }
+
+  [homeBtn, goTyping, tReplay, tNext, $("#go"), $("#again")].forEach(b => {
+    b.addEventListener("mousedown", e => e.preventDefault());
+    b.addEventListener("pointerdown", e => e.preventDefault());
+  });
+  goTyping.addEventListener("click", () => { goTyping.blur(); enterTyping(); });
+  homeBtn.addEventListener("click", () => { homeBtn.blur(); goHome(); });
+  tReplay.addEventListener("click", () => {
+    tReplay.blur();
+    if (typing.lastPassed) typing.repeats = 0;
+    startLesson(typing.lesson);
+  });
+  tNext.addEventListener("click", () => {
+    tNext.blur();
+    if (tNext.classList.contains("locked")) return;
+    typing.repeats = 0;
+    startLesson(Number(tNext.dataset.next));
+  });
+  // Existing letter-game buttons: also drop focus so keys can't re-trigger them.
+  ["#go", "#again"].forEach(sel => $(sel).addEventListener("click", () => $(sel).blur()));
+  window.addEventListener("keydown", onTypingKey);
+
   applySettings();
   window.addEventListener("keydown", onKey);
   window.addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key !== " " && e.key !== "Enter") return;
     if ($("#done").classList.contains("hidden")) return;
+    if (!app2.classList.contains("hidden")) return;
     e.preventDefault();
     start();
   });
