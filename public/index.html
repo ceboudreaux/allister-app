@@ -1218,10 +1218,10 @@
   const LOGS = [{ x: 690, y: 95 }, { x: 190, y: 520 }];
   const COOKIE = { x: 590, y: 405 };
   const SENSORS = [
-    { id: "north", x: 500, y: 150, r: 82, active: true, alert: 0 },
-    { id: "east", x: 690, y: 340, r: 82, active: true, alert: 0 },
-    { id: "south", x: 500, y: 475, r: 82, active: true, alert: 0 },
-    { id: "west", x: 310, y: 340, r: 82, active: true, alert: 0 },
+    { id: "north", x: 500, y: 172, r: 56, active: true, alert: 0 },
+    { id: "east", x: 654, y: 318, r: 56, active: true, alert: 0 },
+    { id: "south", x: 500, y: 452, r: 56, active: true, alert: 0 },
+    { id: "west", x: 346, y: 318, r: 56, active: true, alert: 0 },
   ];
   const SHIELD_R = 122;
   const YARD_R = 185;
@@ -1336,11 +1336,11 @@
 
   function setMode(m, dur) { st.mode = m; st.modeT = 0; st.modeDur = dur || 0; }
 
-  function arrive() {
+  function arrive(snap) {
     const R = ROUTES[st.route];
     st.seg = (st.seg + 1) % R.length;
     const p = R[st.seg];
-    st.x = p.x; st.y = p.y;
+    if (snap !== false && dist(st.x, st.y, p.x, p.y) < 12) { st.x = p.x; st.y = p.y; }
     if (st.seg === 0 && Math.random() < 0.7) {
       // switch to a different loop for variety
       const next = (st.route + 1 + Math.floor(Math.random() * (ROUTES.length - 1))) % ROUTES.length;
@@ -1369,6 +1369,123 @@
     else { st.wave = 1.6; }
   }
 
+
+  /* ================= Bigfoot steering: skirt active sensors, shield and stationary people; pause now and then ================= */
+  st.pauseIn = rnd(4, 9); st.avoidSide = {}; st.stuckT = 0; st.bestD = 1e9; st.detour = null; st.pauses = 0;
+  const SENSOR_BUF = 14, SHIELD_BUF = 12, PERSON_R = 86;
+  function avoidZones(opts) {
+    const z = [];
+    for (const sn of SENSORS) if (sn.active) z.push({ id: "s" + sn.id, x: sn.x, y: sn.y, r: sn.r + SENSOR_BUF });
+    if (st.shield && !opts.noShield) z.push({ id: "shield", x: HOME.x, y: HOME.y, r: SHIELD_R + SHIELD_BUF });
+    if (!opts.noPeople) for (const f of FAM) if (f.hs === "outside" && !f.moving && !(fam.celeb && fam.celeb.who === f.id)) z.push({ id: "p" + f.id, x: f.x, y: f.y, r: PERSON_R });
+    return z;
+  }
+  // returns a unit direction toward (gx, gy), bent smoothly around avoidance zones
+  function steerDir(gx, gy, opts) {
+    opts = opts || {};
+    const gd = Math.max(1e-3, dist(st.x, st.y, gx, gy));
+    let vx = (gx - st.x) / gd, vy = (gy - st.y) / gd;
+    const zones = avoidZones(opts);
+    for (const z of zones) {
+      const ox = st.x - z.x, oy = st.y - z.y;
+      const d = Math.max(1e-3, Math.hypot(ox, oy));
+      const look = z.r + 46;
+      if (d > look) { delete st.avoidSide[z.id]; continue; }
+      const nx = ox / d, ny = oy / d;            // outward normal
+      const toward = -(vx * nx + vy * ny);        // >0 when heading into the zone
+      const prox = Math.max(0, Math.min(1, (look - d) / (look - z.r)));
+      // pick a side to skirt around, and keep it until clear (prevents dithering)
+      let side = st.avoidSide[z.id];
+      if (!side) {
+        const t1 = vx * -ny + vy * nx, t2 = -t1;
+        side = t1 >= t2 ? 1 : -1;
+        // bias toward the side with more room to the map edge
+        st.avoidSide[z.id] = side;
+      }
+      const tx = side > 0 ? -ny : ny, ty = side > 0 ? nx : -nx;
+      if (toward > -0.2 || d < z.r) {
+        const tan = prox * (d < z.r ? 1.6 : 1.15);
+        vx += tx * tan; vy += ty * tan;
+      }
+      const rep = d < z.r ? 1.8 : prox * prox * 0.9;
+      vx += nx * rep; vy += ny * rep;
+    }
+    // keep away from map edges smoothly
+    const m = 26;
+    if (st.x < m) vx += (m - st.x) / m * 1.4;
+    if (st.x > WW - m) vx -= (st.x - (WW - m)) / m * 1.4;
+    if (st.y < m) vy += (m - st.y) / m * 1.4;
+    if (st.y > WH - m) vy -= (st.y - (WH - m)) / m * 1.4;
+    const vl = Math.hypot(vx, vy) || 1;
+    return { x: vx / vl, y: vy / vl };
+  }
+  function clampMap() { st.x = Math.max(14, Math.min(WW - 14, st.x)); st.y = Math.max(22, Math.min(WH - 12, st.y)); }
+
+
+  /* ================= Bigfoot cover: hide & sneak between trees, boulders, logs, berry bushes and the cave ================= */
+  const COVERS = [];
+  (function () {
+    const creekDist = (x, y) => { let d = 1e9; for (const p of CREEK) d = Math.min(d, dist(x, y, p.x, p.y)); return d; };
+    const add = (c) => {
+      if (c.x < 22 || c.x > WW - 22 || c.y < 24 || c.y > WH - 14) return;
+      if (dist(c.x, c.y, HOME.x, HOME.y) < YARD_R - 10) return;
+      if (creekDist(c.x, c.y) < 34) return;
+      COVERS.push(c);
+    };
+    for (const t of trees) {
+      const side = t.sh > .5 ? 1 : -1;
+      add({ kind: "tree", ref: t, ox: t.x, oy: t.y, x: t.x + side * t.s * .3, y: t.y - Math.max(19, t.s * .78), side, size: t.s });
+    }
+    for (const r of rocks) add({ kind: "rock", ref: r, ox: r.x, oy: r.y + 10 * r.s, x: r.x + 24 * r.s, y: r.y - 24 * r.s, side: 1, size: 26 * r.s });
+    LOGS.forEach((l, i) => add({ kind: "log", ref: l, horiz: i === 0, ox: l.x, oy: l.y + 12, x: l.x - 22, y: l.y - 28, side: -1, size: 30 }));
+    for (const b of BERRIES) add({ kind: "berry", ref: b, ox: b.x, oy: b.y + 30, x: b.x + 36, y: b.y - 16, side: 1, size: 30 });
+    add({ kind: "cave", ox: CAVE.x, oy: CAVE.y + 40, x: CAVE.x + 22, y: CAVE.y + 4, side: 1, size: 40 });
+  })();
+  st.cover = null; st.coverGoal = null; st.hide = 0; st.coverHops = 0; st.pauseHide = false; st.lastCover = null;
+  function coverBlocked(c, goal) {
+    for (const z of avoidZones({})) {
+      if (dist(c.x, c.y, z.x, z.y) < z.r + 6) return true;
+      if (goal && dist(goal.x, goal.y, z.x, z.y) < z.r + 4 && dist(c.x, c.y, z.x, z.y) < z.r + 30) return true;
+    }
+    return false;
+  }
+  // best cover roughly on the way from Bigfoot to the goal
+  function pickCoverToward(goal) {
+    const dTot = dist(st.x, st.y, goal.x, goal.y);
+    if (dTot < 60) return null;
+    let best = null, bs = -1e9;
+    for (const c of COVERS) {
+      const d1 = dist(st.x, st.y, c.x, c.y);
+      if (d1 < 34 || d1 > 230) continue;
+      const d2 = dist(c.x, c.y, goal.x, goal.y);
+      const detour = d1 + d2 - dTot;
+      if (detour > 80) continue;
+      if (d2 > dTot - 10) continue;
+      if (coverBlocked(c, goal)) continue;
+      let score = -detour * 1.3 - d1 * .12 + (c.kind === "tree" ? 8 : 4) + Math.random() * 14;
+      if (st.lastCover === c) score -= 30;
+      if (score > bs) { bs = score; best = c; }
+    }
+    return best;
+  }
+  // nearest cover for pausing / hiding
+  function pickCoverNear(maxD) {
+    let best = null, bs = 1e9;
+    for (const c of COVERS) {
+      const d = dist(st.x, st.y, c.x, c.y);
+      if (d > maxD) continue;
+      if (coverBlocked(c, null)) continue;
+      const score = d - (c.kind === "tree" ? 10 : 0);
+      if (score < bs) { bs = score; best = c; }
+    }
+    return best;
+  }
+  function nearCover() {
+    let bd = 1e9;
+    for (const c of COVERS) bd = Math.min(bd, dist(st.x, st.y, c.ox, c.oy));
+    return bd;
+  }
+
   function step(dt) {
     st.clock += dt;
     if (st.radar) st.radarAngle = (st.radarAngle + dt * 0.9) % (Math.PI * 2);
@@ -1382,6 +1499,11 @@
     st.berries.forEach(b => b.age += dt);
     st.berries = st.berries.filter(b => b.age < 1.2);
     if (st.cookieEaten > 0) st.cookieEaten -= dt;
+    {
+      const wantHide = st.mode !== "nap" && st.mode !== "found" && st.mode !== "drink" && st.mode !== "snack" &&
+        (st.mode === "pause" || st.mode === "look" || ((st.mode === "walk" || st.mode === "retreat") && nearCover() < 70)) ? 1 : 0;
+      st.hide += (wantHide - st.hide) * Math.min(1, dt * 3);
+    }
     if (st.paused) return;
     if (st.mode === "found") return;
 
@@ -1389,7 +1511,8 @@
     st.modeT += dt;
     st.nextActIn -= dt;
 
-    if (st.mode === "nap" || st.mode === "snack" || st.mode === "look" || st.mode === "wave" || st.mode === "drink") {
+    if (st.mode === "nap" || st.mode === "snack" || st.mode === "look" || st.mode === "wave" || st.mode === "drink" || st.mode === "pause") {
+      if (st.mode === "pause") st.look = Math.sin(st.modeT * 1.3) * .8;
       if (st.mode === "look") st.look = Math.sin(st.modeT * 1.6);
       if (st.mode === "drink") {
         st.drinkDrops = st.drinkDrops || [];
@@ -1417,35 +1540,82 @@
           return;
         }
       }
-      const a = segStart(), b = segTarget();
-      const len = Math.max(1, dist(a.x, a.y, b.x, b.y));
+      // autonomous start/stop rhythm while roaming
+      st.pauseIn -= dt;
+      if (st.pauseIn <= 0 && !st.detour) {
+        st.pauseIn = rnd(4, 9); st.pauses++;
+        const c = pickCoverNear(120);
+        if (c && dist(st.x, st.y, c.x, c.y) > 12) { st.detour = { x: c.x, y: c.y }; st.pauseHide = true; st.cover = c; }
+        else { if (c) st.cover = c; setMode("pause", rnd(2, 5)); return; }
+      }
+      let b = segTarget();
+      if (!st.detour) {
+        if (st.coverGoal && dist(st.coverGoal.x, st.coverGoal.y, b.x, b.y) > 2) { st.coverGoal = null; st.cover = null; }
+        if (!st.coverGoal) {
+          const c = pickCoverToward(b);
+          st.coverGoal = { x: b.x, y: b.y };
+          if (c) { st.cover = c; st.coverHops++; }
+        }
+        if (st.cover && coverBlocked(st.cover, b)) st.cover = null;
+      }
+      if (st.detour) b = st.detour;
+      else if (st.cover) b = st.cover;
+      const dir = steerDir(b.x, b.y, {});
       const move = sp * dt;
-      st.t += move / len;
-      st.angle = Math.atan2(b.y - a.y, b.x - a.x);
+      const px = st.x, py = st.y;
+      st.x += dir.x * move; st.y += dir.y * move;
+      clampMap();
+      if (dist(px, py, st.x, st.y) > 0.01) st.angle = Math.atan2(st.y - py, st.x - px);
       if (Math.cos(st.angle) < -0.05) st.face = -1; else if (Math.cos(st.angle) > 0.05) st.face = 1;
       st.walkPhase += dt * WALK_ANIM[st.speed];
       st.sinceFoot += move;
       if (st.sinceFoot > 26) { st.sinceFoot = 0; addFootprint(); }
-      if (st.t >= 1) { st.t = 0; arrive(); }
-      else { st.x = a.x + (b.x - a.x) * st.t; st.y = a.y + (b.y - a.y) * st.t; }
+      if (st.detour) {
+        if (dist(st.x, st.y, st.detour.x, st.detour.y) < 10) {
+          st.detour = null;
+          if (st.pauseHide) { st.pauseHide = false; setMode("pause", rnd(2.5, 5.5)); }
+        }
+        return;
+      }
+      if (st.cover && b === st.cover) {
+        if (dist(st.x, st.y, st.cover.x, st.cover.y) < 9) { st.lastCover = st.cover; st.cover = null; st.coverGoal = null; }
+        return;
+      }
+      const d = dist(st.x, st.y, b.x, b.y);
+      if (d < 10) { st.t = 0; st.stuckT = 0; st.bestD = 1e9; arrive(true); }
+      else {
+        if (d < st.bestD - 1.5) { st.bestD = d; st.stuckT = 0; } else st.stuckT += dt;
+        if (st.stuckT > 6) { st.stuckT = 0; st.bestD = 1e9; arrive(false); }
+      }
       return;
     }
 
     if (st.mode === "sneak") {
+      // approach point just outside the cookie; if that side is guarded by an active sensor or a stationary
+      // family member, slip around to the least-guarded side of the cookie instead
+      let bestA = null, bestScore = -1e9;
       const from = st.sneakFrom;
-      // approach point just outside the yard edge, near the cookie
-      const fd = Math.max(1, dist(from.x, from.y, COOKIE.x, COOKIE.y));
-      const tx = COOKIE.x + (from.x - COOKIE.x) / fd * 26;
-      const ty = COOKIE.y + (from.y - COOKIE.y) / fd * 26;
+      const baseA = Math.atan2(from.y - COOKIE.y, from.x - COOKIE.x);
+      for (let i = 0; i < 16; i++) {
+        const ang = baseA + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8);
+        const cx = COOKIE.x + Math.cos(ang) * 26, cy = COOKIE.y + Math.sin(ang) * 26;
+        let score = -Math.abs(((ang - baseA + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 8;
+        for (const sn of SENSORS) if (sn.active) score += Math.min(dist(cx, cy, sn.x, sn.y) - sn.r, 60);
+        for (const f of FAM) if (f.hs === "outside" && !f.moving) score += Math.min(dist(cx, cy, f.x, f.y), 80) * .5;
+        if (score > bestScore) { bestScore = score; bestA = { x: cx, y: cy }; }
+      }
+      const tx = bestA.x, ty = bestA.y;
       const d = dist(st.x, st.y, tx, ty);
       const move = sp * 1.4 * dt;
-      st.angle = Math.atan2(ty - st.y, tx - st.x);
+      const nearCookie = dist(st.x, st.y, COOKIE.x, COOKIE.y) < 120;
+      const dir = nearCookie ? { x: (tx - st.x) / Math.max(1e-3, d), y: (ty - st.y) / Math.max(1e-3, d) } : steerDir(tx, ty, { noShield: true });
+      st.angle = Math.atan2(dir.y, dir.x);
       st.face = Math.cos(st.angle) < 0 ? -1 : 1;
       st.walkPhase += dt * WALK_ANIM[st.speed] * 0.8;
       st.sinceFoot += move;
       if (st.sinceFoot > 26) { st.sinceFoot = 0; addFootprint(); }
       if (d <= move + 2) { st.x = tx; st.y = ty; setMode("sniff", 2.2); return; }
-      st.x += (tx - st.x) / d * move; st.y += (ty - st.y) / d * move;
+      st.x += dir.x * move; st.y += dir.y * move; clampMap();
       checkDetect();
       return;
     }
@@ -1872,11 +2042,13 @@
     ctx.scale(st.face, 1);
     const moving = st.mode === "walk" || st.mode === "sneak" || st.mode === "retreat" || st.mode === "flee";
     const sneak = st.mode === "sneak" || st.mode === "sniff";
+    const hideK = sneak ? 0 : st.hide;
     const stride = moving ? Math.sin(st.walkPhase * 2.2) : 0;
     const bob = moving ? Math.abs(Math.sin(st.walkPhase * 2.2)) * 2.5 : 0;
     ctx.translate(0, -bob);
     ctx.scale(1.6, 1.6);
     if (sneak) { ctx.rotate(.18); ctx.translate(0, 3); }
+    if (hideK > .01) { ctx.rotate(.2 * hideK); ctx.translate(1.5 * hideK, 4.5 * hideK); ctx.scale(1, 1 - .16 * hideK); }
 
     ctx.save(); ctx.translate(-3, 2); ctx.rotate(-stride * .35); ctx.fillStyle = "#4A2E1B"; rr(-4, 0, 8, 13, 4); ctx.fill();
     ctx.beginPath(); ctx.ellipse(2, 12, 7.5, 3.5, 0, 0, 6.29); ctx.fill(); ctx.restore();
@@ -1888,13 +2060,13 @@
 
     // head (turns when looking around)
     ctx.save();
-    if (st.mode === "look") ctx.translate(st.look * 3, 0);
+    if (st.mode === "look" || st.mode === "pause") ctx.translate(st.look * 3, 0);
     ctx.fillStyle = "#6B4226"; ctx.beginPath(); ctx.arc(2, -20, 8.5, 0, 6.29); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-4, -24); ctx.lineTo(1, -31); ctx.lineTo(7, -24); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#9C6B49"; ctx.beginPath(); ctx.ellipse(5, -19.5, 5, 4.5, 0, 0, 6.29); ctx.fill();
     const wide = st.wake > 0 || st.mode === "flee";
     ctx.fillStyle = "#FFF7CC"; ctx.beginPath(); ctx.arc(4.2, -20.8, wide ? 2.4 : 1.8, 0, 6.29); ctx.arc(7.6, -20.8, wide ? 2.4 : 1.8, 0, 6.29); ctx.fill();
-    const eo = st.mode === "look" ? st.look * 1.2 : 0;
+    const eo = (st.mode === "look" || st.mode === "pause") ? st.look * 1.2 : 0;
     ctx.fillStyle = "#1E120A"; ctx.beginPath(); ctx.arc(4.6 + eo, -20.8, .95, 0, 6.29); ctx.arc(8.0 + eo, -20.8, .95, 0, 6.29); ctx.fill();
     ctx.strokeStyle = "#3A2010"; ctx.lineWidth = 1.3; ctx.beginPath();
     if (st.mode === "sniff") ctx.arc(5.8, -17.6, 1.4, 0, 6.29); else ctx.arc(5.8, -18.2, 2.4, .15, Math.PI - .15);
@@ -2020,6 +2192,7 @@
     st.x = best.x; st.y = best.y;
     const ri = ROUTES.findIndex(R => R.includes(best));
     startRoute(ri < 0 ? 0 : ri, st.x, st.y);
+    st.cover = null; st.coverGoal = null; st.detour = null; st.pauseHide = false;
     setMode("walk");
     st.nextActIn = Math.max(st.nextActIn, 12);
     fam.cooldown = 5;
@@ -2465,19 +2638,20 @@
     flowers.forEach(drawFlower);
     marginTrees.forEach(t => { if (t.y < -10 || t.y > WH + 10 || t.x < -10 || t.x > WW + 10) drawPine(t); });
     marginFlowers.forEach(f => { if (f.y < 0 || f.y > WH || f.x < 0 || f.x > WW) drawFlower(f); });
-    rocks.forEach(drawRock);
     shrooms.forEach(drawShroom);
-    drawLog(LOGS[0], true); drawLog(LOGS[1], false);
-    BERRIES.forEach(drawBerryBush);
-    drawCave();
     drawFamTargets();
     // draw trees & characters in depth order
     const items = trees.map(t => ({ y: t.y, f: () => drawPine(t) }));
+    rocks.forEach(r => items.push({ y: r.y + 10 * r.s, f: () => drawRock(r) }));
+    items.push({ y: LOGS[0].y + 12, f: () => drawLog(LOGS[0], true) });
+    items.push({ y: LOGS[1].y + 12, f: () => drawLog(LOGS[1], false) });
+    BERRIES.forEach(b => items.push({ y: b.y + 30, f: () => drawBerryBush(b) }));
+    items.push({ y: CAVE.y + 40, f: drawCave });
     SENSORS.forEach(s => items.push({ y: s.y, f: () => drawSensor(s) }));
     items.push({ y: HOME.y - 80, f: drawBackyard });
     items.push({ y: HOME.y + 24, f: drawHouse });
-    items.push({ y: st.y + 16, f: drawBigfoot });
-    FAM.forEach(f => items.push({ y: f.y + 2, f: () => drawPerson(f) }));
+    items.push({ y: st.y + 16 - 12 * (st.mode === "nap" ? 0 : st.hide), f: drawBigfoot });
+    FAM.forEach(f => { if (f.hs !== "inside") items.push({ y: f.y + 2, f: () => drawPerson(f) }); });
     if (tabby.hs !== "inside") items.push({ y: tabby.y + 2, f: drawTabby });
     items.sort((a, b) => a.y - b.y);
     items.forEach(i => i.f());
@@ -2626,7 +2800,7 @@
   if (wantsBigfoot) enterBigfoot(location.hash !== "#bigfoot");
 
   window.__bigfootDebug = {
-    state: () => ({ mode: st.mode, x: Math.round(st.x), y: Math.round(st.y), route: st.route, speed: st.speed, paused: st.paused, cookie: st.cookie, shield: st.shield, visible: st.visible }),
+    state: () => ({ hide: +st.hide.toFixed(2), coverHops: st.coverHops, cover: st.cover ? st.cover.kind : null, nearCover: Math.round(nearCover()), pauses: st.pauses, pauseIn: +st.pauseIn.toFixed(1), mode: st.mode, x: Math.round(st.x), y: Math.round(st.y), route: st.route, speed: st.speed, paused: st.paused, cookie: st.cookie, shield: st.shield, visible: st.visible }),
     nap: () => { setMode("nap", 30); },
     snack: () => { setMode("snack", 20); },
     look: () => { setMode("look", 20); },
@@ -2643,6 +2817,7 @@
     tabby: () => ({ hs: tabby.hs, sel: fam.sel, controlled: tabby.controlled, inside: tabby.inside, mode: tabby.mode, x: Math.round(tabby.x), y: Math.round(tabby.y), clock: Math.round(st.clock), nextAllowed: Math.round(tabby.nextAllowed), outings: tabby.outings, lastStart: Math.round(tabby.lastStart), lastEnd: Math.round(tabby.lastEnd) }),
     day: () => ({ t: +day.t.toFixed(1), darkness: +darkness().toFixed(2), lights: day.lights }),
     setDay: (t) => { day.t = t; render(); },
+    covers: () => COVERS.map(c => ({ kind: c.kind, x: Math.round(c.x), y: Math.round(c.y), ox: Math.round(c.ox), oy: Math.round(c.oy) })),
     sensors: () => SENSORS.map(s => ({ id: s.id, active: s.active, alert: s.alert > 0 })),
   };
 })();
