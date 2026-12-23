@@ -12,7 +12,7 @@ Opening [allister.app](https://allister.app) shows the **start picker**: three b
 | --- | --- | --- |
 | Red "A" | 1. Letter Match | [allister.app](https://allister.app/) |
 | Hands on a keyboard | 2. Two-Hand Typing Level | [allister.app](https://allister.app/) (pick the card) |
-| Bigfoot with a pine tree | 3. Bigfoot Tracker & Home Security | [allister.app/#bigfoot](https://allister.app/#bigfoot) ([`allister.app/bigfoot`](https://allister.app/bigfoot) redirects there) |
+| Bigfoot with a pine tree | 3. Bigfoot Tracker | [allister.app/#bigfoot](https://allister.app/#bigfoot) ([`allister.app/bigfoot`](https://allister.app/bigfoot) redirects there) |
 
 - **Home button:** The Two-Hand Typing Level shows a house icon in the top-left corner, and the Bigfoot Tracker has its own house icon at the left of its top bar. Both go back to the start picker. Letter Match has no Home button.
 - **Settings gear:** A small gear in the top-right corner opens the icon-only settings menu on the picker, in Letter Match, and in the Typing Level. It is hidden in the Bigfoot Tracker.
@@ -81,7 +81,7 @@ Teaches touch typing with both hands, one lesson at a time. The QWERTY keyboard 
 
 ---
 
-## 3. Bigfoot Tracker & Home Security
+## 3. Bigfoot Tracker
 
 An icon-only forest map where Bigfoot wanders, hides, and sneaks, while the family and their home-security gadgets try to spot him. Everything is drawn on one canvas.
 
