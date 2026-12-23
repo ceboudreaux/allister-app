@@ -1,17 +1,192 @@
-# Letter Match
+# allister.app
 
-A shuffled letter keyboard game for Allister. Live at [allister.app](https://allister.app).
+Icon-only games for 4-year-old Allister. Nothing on screen needs to be read; every control is a picture or an icon. Live at [allister.app](https://allister.app) (also [www.allister.app](https://www.allister.app)).
 
-The game shuffles the alphabet and asks for letters one at a time. It has a red theme, with robot, dinosaur, and rocket celebrations. No reading is needed. Press Space or Enter to play again.
+The whole app is one static page, `public/index.html` (HTML, CSS, and JavaScript together), served as static assets by the Cloudflare Worker `allister-letter-game`.
 
-## Settings
+## Modes and URLs
 
-A small gear button in the top-right corner opens an icon-only settings menu (no text) with two toggles:
+Opening [allister.app](https://allister.app) shows the **start picker**: three big icon cards, one per game.
 
-- **On-screen keyboard** (keyboard icon): shows a staggered QWERTY keyboard along the bottom of the screen. The current target letter's key glows gold and moves with each new letter. The key Allister actually presses flashes too: bright white for a correct key, a coral outline for a wrong one. The on-screen keys are display-only; answers come from the physical keyboard. Default: off.
-- **Celebrations** (party-popper icon): turns the success sound and the celebration animations (card pop, robot/dinosaur/rocket buddies, sparkles, finale fanfare) on or off together. When off, a correct answer still moves on to the next letter, just quietly. The gentle "try again" sound for a wrong key is unchanged. Default: on.
+| Card | Game | Direct link |
+| --- | --- | --- |
+| Red "A" | 1. Letter Match | [allister.app](https://allister.app/) |
+| Hands on a keyboard | 2. Two-Hand Typing Level | [allister.app](https://allister.app/) (pick the card) |
+| Bigfoot with a pine tree | 3. Bigfoot Tracker & Home Security | [allister.app/#bigfoot](https://allister.app/#bigfoot) ([`allister.app/bigfoot`](https://allister.app/bigfoot) redirects there) |
 
-An "on" toggle is lit cream with a gold glow; an "off" toggle is dimmed and crossed out. Both settings are saved in `localStorage` (`allisterLetterSettings`) and persist across reloads. The settings controls are mouse/touch only (not focusable), so typing or pressing Space/Enter never opens or changes them.
+- **Home button:** The Two-Hand Typing Level shows a house icon in the top-left corner, and the Bigfoot Tracker has its own house icon at the left of its top bar. Both go back to the start picker. Letter Match has no Home button.
+- **Settings gear:** A small gear in the top-right corner opens the icon-only settings menu on the picker, in Letter Match, and in the Typing Level. It is hidden in the Bigfoot Tracker.
+- Controls are mouse/touch only and never take keyboard focus, so typing or pressing Space/Enter never triggers a button.
+
+---
+
+## 1. Letter Match
+
+A shuffled letter keyboard game with a red theme. No reading is needed.
+
+- **How it plays:** Each round shuffles the alphabet (A–Z) and picks 8 different letters. A big letter appears on the card, and Allister presses the matching key on the physical keyboard.
+- **Correct key:** The card glows, a buddy appears with a short animation, a happy chime plays, and sparkles burst. The buddies cycle in order: robot, dinosaur, rocket. After about 1 second the next letter appears. A row of dots at the top fills in as letters are matched.
+- **Wrong key:** The card shakes and a gentle two-note "try again" sound plays. The letter stays until it is matched.
+- **Pressed-key feedback (when the on-screen keyboard is on):** The key Allister actually pressed flashes bright white if correct, or gets a coral outline if wrong.
+- **Finish:** After all 8 letters, a star and all three buddies (robot, dinosaur, rocket) appear with a fanfare and bursts. Press **Space** or **Enter**, or tap the replay button, to play again with a new shuffle.
+- **Progress** is not saved; every round starts fresh.
+
+### Settings menu
+
+The gear opens an icon-only panel with two toggles. Tapping outside the panel closes it.
+
+- **On-screen keyboard** (keyboard icon): shows a staggered QWERTY keyboard (QWERTYUIOP / ASDFGHJKL / ZXCVBNM) along the bottom. The current target letter's key glows gold and moves with each new letter. The on-screen keys are display-only; answers come from the physical keyboard. **Default: off.**
+- **Celebrations** (party-popper icon): turns the success sound and celebration animations (card glow, buddies, sparkles, finale fanfare) on or off together. When off, a correct answer still moves on to the next letter, just quietly and faster (about 0.45 s instead of 1 s). The gentle "try again" sound is unchanged. **Default: on.** This setting also affects the Typing Level's celebrations.
+
+An "on" toggle is lit cream with a gold glow; an "off" toggle is dimmed and crossed out. Both settings are saved in `localStorage` under **`allisterLetterSettings`** (`{ keyboard, celebrations }`) and persist across reloads.
+
+---
+
+## 2. Two-Hand Typing Level
+
+Teaches touch typing with both hands, one lesson at a time. The QWERTY keyboard and a drawing of two hands are always shown in this level (whatever the Letter Match keyboard setting is).
+
+- **Color-matched fingers and keys:** Each finger has its own color, and the target key and the finger that should press it light up in that color:
+  - Left pinky: pink (Q, A, Z)
+  - Left ring: orange (W, S, X)
+  - Left middle: yellow (E, D, C)
+  - Left index: green (R, F, V, T, G, B)
+  - Right index: blue (Y, H, N, U, J, M)
+  - Right middle: purple (I, K)
+  - Right ring: teal (O, L)
+  - Right pinky: tan (P)
+- **Bump indicators:** Small bump marks are drawn on the F and J keys, like the bumps on a real keyboard, to show where the index fingers rest.
+- **The semicolon is never used.**
+
+### The 15 lessons
+
+| # | New keys | # | New keys |
+| --- | --- | --- | --- |
+| 1 | Home position: F and J shown together | 9 | E, I |
+| 2 | F, J | 10 | W, O |
+| 3 | D, K | 11 | Q, P |
+| 4 | S, L | 12 | V, N |
+| 5 | A | 13 | B, M |
+| 6 | G, H | 14 | C |
+| 7 | R, U | 15 | X, Z |
+| 8 | T, Y | | |
+
+- **Lesson 1 (home position):** F and J are shown side by side, each in its finger's color; the one to press is lit. Both index fingers are highlighted. This lesson always counts as passed.
+- **Other lessons:** Each round is 8 letters. Each new key appears 3 times near the start (alternating when there are two new keys), and about 60% of the round uses the new keys; the rest reviews keys from earlier lessons.
+- **Wrong key:** The card shakes, the "try again" sound plays, and the correct finger pulses as a hint. The missed letter is put back into the round 3 or 4 letters later.
+- **End of a lesson:** Stars are awarded by how many letters were right on the first try: 3 stars for 87.5% or more (7 of 8), 2 stars for 62.5% or more (5 of 8), otherwise 1 star. A lesson is **passed** when at least 5 of its 8 letters were right on the first try.
+- **Moving on:** The next-lesson button (play triangle) unlocks when the lesson is passed, after the third failed try in a row (the first try plus two repeats), or when replaying a lesson that was already unlocked. The replay button repeats the same lesson. The last lesson has no next button.
+- **Progress row:** 15 lesson dots at the top show which lessons are passed and which one is current.
+- **Saved progress:** `localStorage` key **`allisterTypingProgress`** (`{ unlocked, current, passed }`). Reopening the level resumes the saved current lesson.
+
+---
+
+## 3. Bigfoot Tracker & Home Security
+
+An icon-only forest map where Bigfoot wanders, hides, and sneaks, while the family and their home-security gadgets try to spot him. Everything is drawn on one canvas.
+
+### Map and landmarks
+
+The world is 1000 × 640 units, scaled to fit the screen, with forest filling any extra space around it.
+
+- **Two-story house** in the middle, with a smoking chimney, glowing windows, and a front door. Behind it (above it on screen) is a **fenced backyard** with rails, posts, and a small open gate.
+- **Cave** in the northwest woods.
+- **Five forest groves** (Cave Woods, North Ridge, Creekside Grove, Mossy Pines, Southern Thicket) with open meadows and a few lone trees between them.
+- **Mossy boulders** (four), **hollow logs** (two), and **berry bushes** (two, on the east side), plus mushrooms and wildflowers.
+- **Creek** winding across the lower part of the map, drawn as flowing water with ripples drifting along the current, pebbles, and reeds, crossed by a **rustic wooden footbridge** with side rails.
+- **Four security sensors** close around the house: North (camera icon), East (spotlight icon), South (paw-print icon), and West (bell icon), each with a compass badge.
+- There are **no fireflies**, and there are no speed buttons or distance meter.
+
+### Controls and hover captions
+
+Every button shows a short hover caption for adults (for example "Ping Bigfoot"). Captions shift so they stay on screen at the edges.
+
+**Top bar**
+
+| Control | Caption | What it does |
+| --- | --- | --- |
+| House icon (left) | Home | Back to the start picker. |
+| Time-of-Day Sky Meter | Time of day (click to change) | Shows the sun or moon moving left to right across the sky as the day passes. Click or tap anywhere on it to jump to that time of day. |
+| Status indicators (right) | none | Display only: a shield icon (dimmed when the house shield is off) and four sensor dots N, E, S, W (dimmed when off, blinking red while that sensor is alerting). |
+
+**Bottom dock**
+
+| Control | Caption | What it does |
+| --- | --- | --- |
+| Play/Pause | Pause / Play | Pauses or resumes Bigfoot, the family, the tabby, and the day/night cycle. |
+| Ping | Ping Bigfoot | Sends a ring out from Bigfoot. If he is napping he wakes up startled and waves; otherwise he waves. |
+| Radar | Toggle radar | Turns the rotating green radar sweep around the house on or off (on by default). |
+| Shield | Toggle house shield | Turns the dashed green shield ring around the house on or off (on by default). |
+| Lights | House security lights | Turns the house security lights on or off (on by default); they light up the house and backyard at night. |
+| Cookie | Plant cookie trap | Plants a cookie on a plate just southeast of the house, or removes it. |
+| N / S / E / W | North sensor / South sensor / East sensor / West sensor | Turns that sensor on or off (all on by default). |
+| Mom, Dad, Allister, Tabby cat | e.g. "Mom — come outside", "Mom — select", "Mom — go inside", "Mom — come back outside" | Family buttons; see below. They start dimmed because everyone starts inside the house. |
+
+**Tapping the map**
+
+- **Bigfoot:** same as Ping.
+- **A family member or the tabby:** selects them.
+- **A sensor on the map:** toggles it.
+- **The planted cookie:** removes it.
+- **The house:** sends the selected family member (or tabby) back inside if they are outside; otherwise it toggles the house shield.
+- **Anywhere else:** walks the selected family member (or a player-controlled tabby) there.
+- **Keyboard:** Arrow keys or WASD walk the selected family member. Number keys **1**, **2**, **3**, **4** press the Mom, Dad, Allister, and Tabby buttons.
+
+### Family and the tabby cat
+
+- **Who they are:** Mom has long brunette hair and a yellow shirt/dress. Dad has dark hair, a little beard, and a blue shirt, and is a bit taller. Allister is smaller, wears a red shirt, an explorer hat, and a backpack, and carries a yellow flashlight. The tabby is a gray striped cat with green eyes.
+- **Starting inside:** Mom, Dad, Allister, and the tabby all start inside the house, and their buttons are dimmed.
+- **Coming out:** Clicking a family button brings that character out of the front door; they fade in as they walk to their spot in front of the house and become selected (a pulsing ring at their feet).
+- **Switching:** Clicking another family member who is already outside selects them instead.
+- **Going back in:** Clicking the **selected** family member's button again, or clicking the **house** while they are selected, makes them walk back to the front door, fade out, and disappear inside. Clicking the button of someone who is walking back in brings them out again.
+- **Moving:** Tap anywhere on the map to walk the selected character there (a marker in their shirt color shows the target), or hold the arrow keys / WASD.
+- **Finding Bigfoot:** When Mom, Dad, or Allister gets close to Bigfoot (within 72 units), a celebration starts: stars, hearts, and sparkles, the finder jumps and waves, and Bigfoot waves. It lasts 3.6 seconds. Then Bigfoot hops to the route spot farthest from the family outside and keeps walking. Finds can't happen again for 5 seconds, or while Bigfoot is sneaking, sniffing, fleeing, or retreating from the cookie. The tabby does not trigger this celebration.
+- **Tabby cat on its own:** The tabby can also wander out by itself from the front door. The first automatic visit can happen after 60 seconds; after any outing ends (the tabby goes back inside), the next automatic visit waits at least **300 seconds (5 minutes)**. On an automatic visit the tabby roams toward Bigfoot's area, stopping to sniff.
+- **Tabby cat scared by Bigfoot:** If the tabby gets within 85 units of Bigfoot, it jumps in fright with its tail puffed up, shows a "!" and a sweat drop, and after about 1 second runs back into the house.
+- **Tabby cat under player control:** The tabby button works like the family buttons, so the tabby can be brought out, selected, walked, and sent inside on demand, ignoring the 5-minute automatic cooldown. Tapping the map or pressing movement keys while an automatically visiting tabby is selected takes control of it. While the tabby is scared, movement input is ignored.
+
+### Bigfoot's behavior
+
+- **Pace:** Bigfoot always walks slowly (15 world units per second). He leaves golden footprints that fade over about 40 seconds. A pulsing ring marks him.
+- **Routes:** He follows closed loops of waypoints and chooses among **4 routes**: an outer loop past the cave, log, berries, and bridge; a loop that crosses the wooden bridge and wanders the south woods; a loop that visits the cave and naps under the pines; and a berry loop on the east side. Each time he completes a loop there is a 70% chance he switches to a different one. If he can't get closer to a waypoint for 6 seconds, he moves on to the next one.
+- **Stops along the way:** At waypoints marked for it (once enough time has passed since the last activity), he:
+  - **Naps** for 14–22 seconds, curled up with closed eyes, floating Z z z, a crescent moon, and twinkling stars.
+  - **Snacks** on berries for 6–9 seconds, holding a berry and dropping a few.
+  - **Drinks** at the creek for 6–9 seconds, crouching at the water's edge and scooping water with ripples and splashes.
+  - **Looks around** for 4–6 seconds, turning his head. Sometimes (35% chance) he looks around at an ordinary waypoint too.
+- **Waking up:** Tapping Bigfoot or pressing Ping wakes a napping Bigfoot; he is startled (wide eyes and a sparkle) and waves. Finding him with a family member also wakes him.
+- **Starts and stops on his own:** While roaming, every 4–9 seconds he pauses. If cover is within 120 units he walks to it first, then pauses for 2.5–5.5 seconds; otherwise he pauses where he is for 2–5 seconds, glancing around.
+- **Hiding and sneaking with cover:** He prefers to travel from cover to cover, hopping between trees, boulders, hollow logs, berry bushes, and the cave on the way to his next waypoint (trees are favored slightly). While pausing, looking around, or walking near cover, he crouches and tucks behind it so it partly hides him.
+- **Avoiding security and people:** He steers around active N/S/E/W sensor zones (sensor radius plus 14 units), the house shield when it is on (plus 12 units), and **stationary** Mom, Dad, or Allister who are outside (within 86 units). He won't choose cover inside those zones. The tabby is not avoided this way.
+- **Cookie trap:** About 4 seconds of walking after a cookie is planted, Bigfoot sneaks toward it at 1.4× his walking speed, crouched. He approaches from the side least guarded by active sensors or stationary family members, and ignores the house shield while sneaking.
+  - **Caught:** While sneaking or sniffing, if he is inside an active sensor's circle, or the shield is on and he is within the shield plus 40 units, the sensor flashes red rings (or the shield flashes red and the active sensors alert), and he flees back to where he started the sneak at 3.2× speed.
+  - **Not caught:** He sniffs the cookie for 2.2 seconds, then the cookie disappears and the cookie button turns off. He retreats to where he started the sneak at 1.6× speed and resumes his route.
+
+### Day/night cycle and lighting
+
+- **Cycle:** One full cycle lasts **150 seconds**: day for the first 40%, dusk from 40% to 52%, night from 52% to 86%, dawn from 86% to 98%, then day again. The game starts in daytime. The cycle pauses when the game is paused.
+- **Sky meter:** The orb slides from left to right and shows a sun during the day and a moon at night. Clicking or tapping the meter sets the time to that point in the cycle.
+- **Night:** A warm tint appears at dusk, and the map darkens at night.
+- **Lights at night:**
+  - The house windows glow softly.
+  - If the security lights are on, they light the area around the house and the backyard.
+  - Mom, Dad, and Allister shine a flashlight beam in the direction they are walking or facing while outside.
+  - The tabby's eyes glow green.
+  - Bigfoot is faintly lit by moonlight, and his eyes glint yellow (not while napping).
+
+### Saved data
+
+The Bigfoot Tracker does not save anything in `localStorage`; it starts fresh each time it is opened.
+
+### Older iPad Safari
+
+The drawing uses a rounded-rectangle fallback for Safari/iPadOS older than 16.4, and button taps avoid `preventDefault` on touch so Safari still fires the click. If an iPad shows an old cached version, reload with a cache-busting query such as `allister.app/?v=9#bigfoot`.
+
+---
+
+## Maintaining the docs
+
+When a substantial change is made to allister.app, update this README and the GitHub repository description to match.
 
 ## Run locally
 
@@ -23,4 +198,4 @@ Open `public/index.html` in a browser.
 npx wrangler deploy
 ```
 
-This deploys the Cloudflare Worker `allister-letter-game` to [https://allister.app](https://allister.app) and [https://www.allister.app](https://www.allister.app).
+This deploys the Cloudflare Worker `allister-letter-game`, which serves the files in `public/` (mainly `public/index.html`) at [https://allister.app](https://allister.app) and [https://www.allister.app](https://www.allister.app).
