@@ -333,6 +333,75 @@
     #hands svg { height: clamp(44px, 15vh, 80px); }
     #t-lessons { margin: 2px 0; }
   }
+
+  /* ---------- Bigfoot Tracker (icon-only) ---------- */
+  #go-bigfoot { width: clamp(118px, 27vw, 176px); height: clamp(118px, 27vw, 176px); padding: 0;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .bigfoot-icon { width: 86%; height: 86%; }
+  @media (max-width: 560px) {
+    #card.picker { gap: .9rem; }
+    #card.picker button#go, #card.picker button#go-typing, #card.picker button#go-bigfoot {
+      width: clamp(96px, 38vw, 150px); height: clamp(96px, 38vw, 150px); }
+  }
+  #bigfoot-app { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    background: #0d2414; }
+  body.bigfoot-on #settings-btn, body.bigfoot-on #settings-panel, body.bigfoot-on #home-btn,
+  body.bigfoot-on #keyboard, body.bigfoot-on #hands { display: none !important; }
+  body.bigfoot-on { padding: 0; }
+  #bf-top { flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+    padding: max(6px, env(safe-area-inset-top)) 8px 6px; background: #10301a; }
+  .bf-btn { flex: 0 0 auto; padding: 0; border: 3px solid #2f5a38; border-radius: 16px;
+    background: #1b4226; color: #cfe8cf; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .1s, background .15s; }
+  .bf-btn:hover, .bf-btn:focus { transform: none; }
+  .bf-btn:active { transform: scale(.92); }
+  .bf-btn svg { width: 70%; height: 70%; }
+  #bf-home { width: 50px; height: 50px; border-radius: 50%; background: #fff3d6; border-color: #c98b3a; color: #8a4b12; }
+  #bf-prox { flex: 1 1 auto; min-width: 0; height: 50px; display: flex; align-items: center; gap: 6px;
+    background: #1b4226; border: 3px solid #2f5a38; border-radius: 25px; padding: 0 8px; }
+  #bf-prox .bf-end { flex: 0 0 auto; width: 34px; height: 34px; }
+  #bf-prox .bf-end svg { width: 100%; height: 100%; }
+  #bf-track { position: relative; flex: 1 1 auto; height: 16px; border-radius: 8px;
+    background: linear-gradient(90deg, #ff5a4a, #ffd166 50%, #3fbf5f); box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+  #bf-marker { position: absolute; top: 50%; left: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    border-radius: 50%; background: #6b4226; border: 3px solid #ffd166; display: flex; align-items: center; justify-content: center;
+    transition: left .4s linear; }
+  #bf-marker svg { width: 70%; height: 70%; fill: #ffe7b0; }
+  #bf-status { flex: 0 0 auto; height: 50px; display: flex; align-items: center; gap: 5px;
+    background: #1b4226; border: 3px solid #2f5a38; border-radius: 25px; padding: 0 9px; }
+  #bf-shield-ind { width: 30px; height: 30px; }
+  #bf-shield-ind svg { width: 100%; height: 100%; }
+  #bf-shield-ind.off { opacity: .35; filter: grayscale(1); }
+  .bf-sdot { width: 13px; height: 13px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px #38bdf8; transition: background .2s; }
+  .bf-sdot.off { background: #33503c; box-shadow: none; }
+  .bf-sdot.alert { background: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; }
+  #bf-stage { flex: 1 1 auto; min-height: 0; position: relative; }
+  #bf-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  #bf-dock { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 6px; padding: 6px 6px max(6px, env(safe-area-inset-bottom)); background: #10301a; }
+  #bf-dock .bf-btn { width: 56px; height: 56px; }
+  #bf-dock .bf-btn[aria-pressed="true"] { background: #2b6b3a; border-color: #7ee08f; color: #eaffea; }
+  #bf-dock .bf-sensor[aria-pressed="true"] { background: #0c4a6e; border-color: #7dd3fc; color: #e0f2fe; }
+  #bf-dock .bf-btn[aria-pressed="false"] { opacity: .6; }
+  #bf-dock .bf-speed[aria-pressed="true"] { opacity: 1; background: #6b4a12; border-color: #ffd166; color: #fff3c4; }
+  #bf-dock .sep { width: 2px; height: 40px; background: #2f5a38; border-radius: 2px; margin: 0 2px; }
+  @media (max-width: 620px) {
+    #bf-dock .bf-btn { width: 48px; height: 48px; border-radius: 14px; }
+    #bf-home { width: 44px; height: 44px; }
+    #bf-prox, #bf-status { height: 44px; }
+    #bf-status { gap: 3px; padding: 0 6px; }
+    .bf-sdot { width: 10px; height: 10px; }
+    #bf-shield-ind { width: 24px; height: 24px; }
+  }
+  @media (max-width: 400px) {
+    #bf-dock { gap: 4px; }
+    #bf-dock .bf-btn { width: 44px; height: 44px; }
+    #bf-dock .sep { display: none; }
+  }
+  @media (max-height: 480px) {
+    #bf-dock .bf-btn { width: 44px; height: 44px; }
+    #bf-top { padding-top: 4px; padding-bottom: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -346,6 +415,7 @@
     <div id="card" class="picker">
       <button id="go" type="button" tabindex="-1" aria-label="Letter game"><span class="letter-icon" aria-hidden="true">A</span></button>
       <button id="go-typing" type="button" tabindex="-1" aria-label="Typing level"><svg class="hands-icon" viewBox="0 0 120 80" aria-hidden="true"><g fill="#fffaf4" stroke="#7a0e16" stroke-width="3"><rect x="6" y="6" width="108" height="40" rx="7"/><rect x="10" y="50" width="34" height="26" rx="12"/><rect x="76" y="50" width="34" height="26" rx="12"/></g><g fill="#8b1018"><rect x="13" y="12" width="8" height="7" rx="2"/><rect x="25" y="12" width="8" height="7" rx="2"/><rect x="37" y="12" width="8" height="7" rx="2"/><rect x="49" y="12" width="8" height="7" rx="2"/><rect x="61" y="12" width="8" height="7" rx="2"/><rect x="73" y="12" width="8" height="7" rx="2"/><rect x="85" y="12" width="8" height="7" rx="2"/><rect x="97" y="12" width="8" height="7" rx="2"/><rect x="19" y="23" width="8" height="7" rx="2"/><rect x="31" y="23" width="8" height="7" rx="2"/><rect x="43" y="23" width="8" height="7" rx="2"/><rect x="55" y="23" width="8" height="7" rx="2"/><rect x="67" y="23" width="8" height="7" rx="2"/><rect x="79" y="23" width="8" height="7" rx="2"/><rect x="91" y="23" width="8" height="7" rx="2"/><rect x="34" y="34" width="52" height="7" rx="2"/></g><g fill="#ffb4a4" stroke="#7a0e16" stroke-width="2.5"><rect x="14" y="40" width="6" height="18" rx="3"/><rect x="21" y="36" width="6" height="22" rx="3"/><rect x="28" y="38" width="6" height="20" rx="3"/><rect x="35" y="42" width="6" height="16" rx="3"/><rect x="79" y="42" width="6" height="16" rx="3"/><rect x="86" y="38" width="6" height="20" rx="3"/><rect x="93" y="36" width="6" height="22" rx="3"/><rect x="100" y="40" width="6" height="18" rx="3"/></g></svg></button>
+      <button id="go-bigfoot" type="button" tabindex="-1" aria-label="Bigfoot tracker"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="46" fill="#2f7a3e"/><g fill="#174d25"><path d="M80 84V70h-4l10-14-9 1 9-13-8 1 7-11 7 11-8-1 9 13-9-1 10 14h-4v14z"/></g><g stroke="#3a2414" stroke-width="2.5" stroke-linejoin="round"><ellipse cx="26" cy="50" rx="7" ry="15" fill="#4a2e1b"/><ellipse cx="70" cy="50" rx="7" ry="15" fill="#4a2e1b"/><ellipse cx="48" cy="58" rx="20" ry="22" fill="#6b4226"/><ellipse cx="40" cy="84" rx="7" ry="9" fill="#4a2e1b"/><ellipse cx="57" cy="84" rx="7" ry="9" fill="#4a2e1b"/><path d="M35 30Q34 14 48 14Q62 14 61 30Q64 42 48 43Q32 42 35 30Z" fill="#6b4226"/><ellipse cx="48" cy="31" rx="9" ry="8" fill="#a5714d"/></g><circle cx="44" cy="29" r="2.2" fill="#1e120a"/><circle cx="52" cy="29" r="2.2" fill="#1e120a"/><path d="M44 35q4 3 8 0" fill="none" stroke="#3a2010" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
   </div>
   <div id="play" class="hidden">
@@ -384,6 +454,37 @@
         <button id="t-next" type="button" tabindex="-1" aria-label="Next lesson"><span class="play-tri"></span></button>
       </div>
     </div>
+  </div>
+</div>
+<div id="bigfoot-app" class="hidden" aria-label="Bigfoot tracker">
+  <div id="bf-top">
+    <button id="bf-home" class="bf-btn" type="button" tabindex="-1" aria-label="Back to levels"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 3 2.5 11.2a1 1 0 0 0 .66 1.75H5v7.05c0 .55.45 1 1 1h4v-6h4v6h4c.55 0 1-.45 1-1v-7.05h1.84a1 1 0 0 0 .66-1.75z"/></svg></button>
+    <div id="bf-prox" aria-hidden="true">
+      <span class="bf-end"><svg viewBox="0 0 32 32"><rect x="7" y="15" width="18" height="12" rx="2" fill="#f5e6c8"/><path d="M4 16 16 5l12 11z" fill="#c2410c"/><rect x="14" y="20" width="4" height="7" fill="#7c2d12"/><rect x="9" y="18" width="3.5" height="3.5" fill="#fde047"/><rect x="19.5" y="18" width="3.5" height="3.5" fill="#fde047"/></svg></span>
+      <div id="bf-track"><div id="bf-marker"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5" ry="4.6"/><circle cx="6.5" cy="9" r="2"/><circle cx="10.5" cy="6.6" r="2"/><circle cx="14.6" cy="7" r="2"/><circle cx="18" cy="10" r="1.8"/></svg></div></div>
+      <span class="bf-end"><svg viewBox="0 0 32 32"><path d="M16 2 8 13h4L5 22h8v7h6v-7h8l-7-9h4z" fill="#2fbf5a" stroke="#0f3d1c" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div id="bf-status" aria-hidden="true">
+      <span id="bf-shield-ind"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#22c55e" stroke="#bbf7d0" stroke-width="1.5"/></svg></span>
+      <span class="bf-sdot" data-sensor="north"></span><span class="bf-sdot" data-sensor="east"></span><span class="bf-sdot" data-sensor="south"></span><span class="bf-sdot" data-sensor="west"></span>
+    </div>
+  </div>
+  <div id="bf-stage"><canvas id="bf-canvas"></canvas></div>
+  <div id="bf-dock">
+    <button id="bf-play" class="bf-btn" type="button" tabindex="-1" aria-label="Play or pause" aria-pressed="true"><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M7 4.5v15a1 1 0 0 0 1.5.87l12.5-7.5a1 1 0 0 0 0-1.74L8.5 3.63A1 1 0 0 0 7 4.5z"/></svg></button>
+    <button id="bf-speed-slow" class="bf-btn bf-speed" type="button" tabindex="-1" aria-label="Very slow" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M5 22c0-5 4-8 8-8s7 3 7 7v1H5z" fill="#d9a066"/><circle cx="23" cy="12" r="7" fill="none" stroke="#e8c9a0" stroke-width="4"/><circle cx="23" cy="12" r="2.5" fill="#a8703c"/><path d="M27 19l2 3" stroke="#e8c9a0" stroke-width="1.8" stroke-linecap="round"/><circle cx="28.5" cy="17" r="2.2" fill="#bfe3a0"/><path d="M28.5 15v-2" stroke="#bfe3a0" stroke-width="1.2"/></svg></button>
+    <button id="bf-speed-medium" class="bf-btn bf-speed" type="button" tabindex="-1" aria-label="Medium speed" aria-pressed="false"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5" ry="4.6"/><circle cx="6.5" cy="9" r="2"/><circle cx="10.5" cy="6.6" r="2"/><circle cx="14.6" cy="7" r="2"/><circle cx="18" cy="10" r="1.8"/></svg></button>
+    <button id="bf-speed-fast" class="bf-btn bf-speed" type="button" tabindex="-1" aria-label="Fast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffd166" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="bf-ping" class="bf-btn" type="button" tabindex="-1" aria-label="Ping Bigfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5" fill="#ffd166" stroke="none"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9"/><path d="M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15" stroke="#ffd166"/></svg></button>
+    <button id="bf-radar" class="bf-btn" type="button" tabindex="-1" aria-label="Radar sweep" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18.5 5.5" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
+    <button id="bf-shield" class="bf-btn" type="button" tabindex="-1" aria-label="Home perimeter shield" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#22c55e" stroke="currentColor" stroke-width="1.5"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="bf-cookie" class="bf-btn" type="button" tabindex="-1" aria-label="Cookie decoy trap" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d99a4e" stroke="#8a5520" stroke-width="1.8"/><g fill="#4a2a12"><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="8.5" r="1.4"/><circle cx="14.5" cy="15" r="1.7"/><circle cx="8.5" cy="14.5" r="1.3"/><circle cx="12" cy="12" r="1.2"/></g></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="bf-s-north" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="North camera" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="7" width="14" height="10" rx="2"/><path d="M17 10.5 22 8v8l-5-2.5z"/><circle cx="10" cy="12" r="2.5" fill="#0c4a6e"/></svg></button>
+    <button id="bf-s-east" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="East motion spotlight" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button>
+    <button id="bf-s-south" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="South footstep sensor" aria-pressed="true"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5" ry="4.6"/><circle cx="6.5" cy="9" r="2"/><circle cx="10.5" cy="6.6" r="2"/><circle cx="14.6" cy="7" r="2"/><circle cx="18" cy="10" r="1.8"/></svg></button>
+    <button id="bf-s-west" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="West alarm bell" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16H6l1.5-2v-4C7.5 7.2 9.5 5 12 5s4.5 2.2 4.5 5v4z"/><path d="M10 18.5c.5 1 1.2 1.5 2 1.5s1.5-.5 2-1.5"/></svg></button>
   </div>
 </div>
 <div id="keyboard" class="hidden" aria-hidden="true"></div>
@@ -1047,6 +1148,701 @@
     e.preventDefault();
     start();
   });
+/* ======================= Bigfoot Tracker & Home Security (icon-only) ======================= */
+(function () {
+  const bfApp = $("#bigfoot-app");
+  const canvas = $("#bf-canvas");
+  const stage = $("#bf-stage");
+  const ctx = canvas.getContext("2d");
+  const marker = $("#bf-marker");
+
+  // World is 1000 x 640 units, scaled uniformly to fit the stage (letterboxed with forest).
+  const WW = 1000, WH = 640;
+  const HOME = { x: 500, y: 340 };
+  const CAVE = { x: 150, y: 120 };
+  const BERRIES = [{ x: 835, y: 150 }, { x: 845, y: 505 }];
+  const BRIDGE = { x: 330, y: 505 };
+  const LOGS = [{ x: 690, y: 95 }, { x: 190, y: 520 }];
+  const COOKIE = { x: 590, y: 405 };
+  const SENSORS = [
+    { id: "north", x: 500, y: 205, r: 82, active: true, alert: 0 },
+    { id: "east", x: 690, y: 340, r: 82, active: true, alert: 0 },
+    { id: "south", x: 500, y: 475, r: 82, active: true, alert: 0 },
+    { id: "west", x: 310, y: 340, r: 82, active: true, alert: 0 },
+  ];
+  const SHIELD_R = 122;
+  const YARD_R = 185;
+
+  // Routes: closed loops of points. Some carry an activity at a stop.
+  const ROUTES = [
+    // Outer loop past the cave, the log, the berries and the bridge
+    [ {x:150,y:200,act:"look"}, {x:330,y:80}, {x:560,y:70}, {x:700,y:110,act:"nap",spot:"log"},
+      {x:880,y:170,act:"snack"}, {x:930,y:340}, {x:880,y:520,act:"snack"}, {x:680,y:585},
+      {x:470,y:590}, {x:330,y:560}, {x:200,y:480,act:"nap",spot:"log"}, {x:80,y:340} ],
+    // Crosses the wooden bridge and wanders the south woods
+    [ {x:250,y:420}, {x:330,y:505,act:"look"}, {x:420,y:575}, {x:640,y:580}, {x:800,y:540},
+      {x:860,y:420}, {x:905,y:250}, {x:760,y:90,act:"nap",spot:"pine"}, {x:480,y:75},
+      {x:230,y:110}, {x:95,y:250} ],
+    // Visits the cave and naps under the pines
+    [ {x:150,y:185,act:"look"}, {x:110,y:330}, {x:140,y:470}, {x:300,y:575,act:"nap",spot:"pine"},
+      {x:560,y:585}, {x:820,y:560}, {x:920,y:400}, {x:840,y:140,act:"snack"}, {x:600,y:80},
+      {x:360,y:95,act:"nap",spot:"log"} ],
+    // Berry loop on the east side
+    [ {x:850,y:175,act:"snack"}, {x:920,y:330}, {x:850,y:490,act:"snack"}, {x:620,y:590},
+      {x:380,y:585}, {x:170,y:500,act:"nap",spot:"log"}, {x:90,y:300}, {x:200,y:110,act:"look"},
+      {x:470,y:70}, {x:700,y:90} ],
+  ];
+
+  const st = {
+    running: false, visible: false, paused: false, speed: "slow",
+    radar: true, shield: true, cookie: false,
+    route: 0, seg: 0, t: 0, x: 150, y: 200, angle: 0, face: 1,
+    mode: "walk", modeT: 0, modeDur: 0, walkPhase: 0, clock: 0,
+    nextActIn: 22, ping: 0, wave: 0, wake: 0,
+    footprints: [], berries: [], sinceFoot: 0,
+    sneakFrom: null, sneakPhase: 0, cookieEaten: 0, cookieTimer: 0,
+    radarAngle: 0, look: 0, alertFlash: 0,
+  };
+
+  const SPEED = { slow: 15, medium: 38, fast: 90 }; // world units per second
+  const WALK_ANIM = { slow: 2.2, medium: 4.4, fast: 8 };
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
+
+  // Static scenery (seeded)
+  let seed = 7717;
+  const sr = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const trees = [], flowers = [], shrooms = [], rocks = [];
+  for (let i = 0; i < 150; i++) {
+    const x = sr() * WW, y = sr() * WH;
+    const d = dist(x, y, HOME.x, HOME.y);
+    const edge = x < 70 || x > WW - 70 || y < 60 || y > WH - 50;
+    if (d < YARD_R + 10 && !edge) continue;
+    if (dist(x, y, CAVE.x, CAVE.y) < 80) continue;
+    trees.push({ x, y, s: 16 + sr() * 18, sh: sr() });
+  }
+  for (let i = 0; i < 40; i++) {
+    const a = sr() * Math.PI * 2, r = 120 + sr() * 70;
+    flowers.push({ x: HOME.x + Math.cos(a) * r * 1.25, y: HOME.y + Math.sin(a) * r * 0.8, c: sr() });
+  }
+  for (let i = 0; i < 26; i++) flowers.push({ x: sr() * WW, y: sr() * WH, c: sr() });
+  shrooms.push({ x: 760, y: 150 }, { x: 785, y: 165 }, { x: 250, y: 560 }, { x: 270, y: 575 }, { x: 120, y: 420 }, { x: 905, y: 250 });
+  rocks.push({ x: 250, y: 150, s: 1 }, { x: 90, y: 170, s: 1.2 }, { x: 600, y: 560, s: .9 }, { x: 760, y: 470, s: 1.1 });
+  const fireflies = [];
+  for (let i = 0; i < 26; i++) fireflies.push({ x: sr() * WW, y: sr() * WH, p: sr() * 6.28, s: .3 + sr() * .5 });
+  trees.sort((a, b) => a.y - b.y);
+  const marginTrees = [];
+  for (let i = 0; i < 700; i++) marginTrees.push({ x: -900 + sr() * 2800, y: -1400 + sr() * 3440, s: 16 + sr() * 18, sh: sr() });
+  marginTrees.sort((a, b) => a.y - b.y);
+  const marginFlowers = [];
+  for (let i = 0; i < 120; i++) marginFlowers.push({ x: -900 + sr() * 2800, y: -1400 + sr() * 3440, c: sr() });
+
+  // Creek centerline (quadratic-ish polyline), flowing from top-right? Use a winding band across lower-left to right.
+  const CREEK = [];
+  for (let i = 0; i <= 40; i++) {
+    const u = i / 40;
+    const x = -20 + u * (WW + 40);
+    const y = 520 + Math.sin(u * Math.PI * 2.2 + 0.6) * 38 + u * 20;
+    CREEK.push({ x, y });
+  }
+  // Bridge sits where the creek crosses x ~ 330
+  (function () {
+    let best = CREEK[0];
+    for (const p of CREEK) if (Math.abs(p.x - BRIDGE.x) < Math.abs(best.x - BRIDGE.x)) best = p;
+    BRIDGE.y = best.y;
+  })();
+
+  function startRoute(idx, fromX, fromY) {
+    st.route = idx % ROUTES.length;
+    const R = ROUTES[st.route];
+    // begin at nearest point
+    let bi = 0, bd = 1e9;
+    R.forEach((p, i) => { const d = dist(p.x, p.y, fromX, fromY); if (d < bd) { bd = d; bi = i; } });
+    st.seg = bi; st.t = 0;
+  }
+  startRoute(0, 150, 200);
+  st.x = 150; st.y = 200;
+
+  function segTarget() {
+    const R = ROUTES[st.route];
+    return R[(st.seg + 1) % R.length];
+  }
+  function segStart() { return ROUTES[st.route][st.seg]; }
+
+  function setMode(m, dur) { st.mode = m; st.modeT = 0; st.modeDur = dur || 0; }
+
+  function arrive() {
+    const R = ROUTES[st.route];
+    st.seg = (st.seg + 1) % R.length;
+    const p = R[st.seg];
+    st.x = p.x; st.y = p.y;
+    if (st.seg === 0 && Math.random() < 0.7) {
+      // switch to a different loop for variety
+      const next = (st.route + 1 + Math.floor(Math.random() * (ROUTES.length - 1))) % ROUTES.length;
+      startRoute(next, st.x, st.y);
+    }
+    if (p.act && st.nextActIn <= 0) {
+      if (p.act === "nap") { setMode("nap", rnd(14, 22)); st.nextActIn = rnd(26, 40); }
+      else if (p.act === "snack") { setMode("snack", rnd(6, 9)); st.nextActIn = rnd(18, 30); }
+      else if (p.act === "look") { setMode("look", rnd(4, 6)); st.nextActIn = rnd(16, 26); }
+    } else if (st.nextActIn <= 0 && Math.random() < 0.35) {
+      setMode("look", rnd(3, 5)); st.nextActIn = rnd(16, 26);
+    }
+  }
+
+  function addFootprint() {
+    const side = st.footSide = -(st.footSide || 1);
+    const nx = Math.cos(st.angle + Math.PI / 2) * 5 * side, ny = Math.sin(st.angle + Math.PI / 2) * 5 * side;
+    st.footprints.push({ x: st.x + nx, y: st.y + ny + 12, a: st.angle, age: 0 });
+    if (st.footprints.length > 60) st.footprints.shift();
+  }
+
+  function pingBigfoot() {
+    st.ping = 0.001;
+    if (st.mode === "nap") { st.wake = 1.2; setMode("wave", 1.6); st.nextActIn = rnd(20, 30); }
+    else { st.wave = 1.6; }
+  }
+
+  function step(dt) {
+    st.clock += dt;
+    if (st.radar) st.radarAngle = (st.radarAngle + dt * 0.9) % (Math.PI * 2);
+    if (st.ping > 0) { st.ping += dt / 1.3; if (st.ping >= 1) st.ping = 0; }
+    if (st.wave > 0) st.wave -= dt;
+    if (st.wake > 0) st.wake -= dt;
+    if (st.alertFlash > 0) st.alertFlash -= dt;
+    SENSORS.forEach(s => { if (s.alert > 0) s.alert -= dt; });
+    st.footprints.forEach(f => f.age += dt);
+    st.footprints = st.footprints.filter(f => f.age < 40);
+    st.berries.forEach(b => b.age += dt);
+    st.berries = st.berries.filter(b => b.age < 1.2);
+    if (st.cookieEaten > 0) st.cookieEaten -= dt;
+    if (st.paused) return;
+
+    const sp = SPEED[st.speed];
+    st.modeT += dt;
+    st.nextActIn -= dt;
+
+    if (st.mode === "nap" || st.mode === "snack" || st.mode === "look" || st.mode === "wave") {
+      if (st.mode === "look") st.look = Math.sin(st.modeT * 1.6);
+      if (st.mode === "snack" && Math.random() < dt * 1.6) st.berries.push({ x: st.x + st.face * 14, y: st.y - 26, age: 0, dx: rnd(-20, 20) });
+      if (st.modeT >= st.modeDur) setMode("walk");
+      return;
+    }
+
+    if (st.mode === "walk") {
+      // Cookie temptation
+      if (st.cookie && st.cookieTimer <= 0 && st.cookieEaten <= 0) {
+        st.cookieTimer = rnd(18, 30);
+      }
+      if (st.cookie) {
+        st.cookieTimer -= dt;
+        if (st.cookieTimer <= 0 && st.cookieEaten <= 0) {
+          st.sneakFrom = { x: st.x, y: st.y };
+          st.sneakPhase = 0;
+          setMode("sneak");
+          return;
+        }
+      }
+      const a = segStart(), b = segTarget();
+      const len = Math.max(1, dist(a.x, a.y, b.x, b.y));
+      const move = sp * dt;
+      st.t += move / len;
+      st.angle = Math.atan2(b.y - a.y, b.x - a.x);
+      if (Math.cos(st.angle) < -0.05) st.face = -1; else if (Math.cos(st.angle) > 0.05) st.face = 1;
+      st.walkPhase += dt * WALK_ANIM[st.speed];
+      st.sinceFoot += move;
+      if (st.sinceFoot > 26) { st.sinceFoot = 0; addFootprint(); }
+      if (st.t >= 1) { st.t = 0; arrive(); }
+      else { st.x = a.x + (b.x - a.x) * st.t; st.y = a.y + (b.y - a.y) * st.t; }
+      return;
+    }
+
+    if (st.mode === "sneak") {
+      const from = st.sneakFrom;
+      // approach point just outside the yard edge, near the cookie
+      const fd = Math.max(1, dist(from.x, from.y, COOKIE.x, COOKIE.y));
+      const tx = COOKIE.x + (from.x - COOKIE.x) / fd * 26;
+      const ty = COOKIE.y + (from.y - COOKIE.y) / fd * 26;
+      const d = dist(st.x, st.y, tx, ty);
+      const move = sp * 1.4 * dt;
+      st.angle = Math.atan2(ty - st.y, tx - st.x);
+      st.face = Math.cos(st.angle) < 0 ? -1 : 1;
+      st.walkPhase += dt * WALK_ANIM[st.speed] * 0.8;
+      st.sinceFoot += move;
+      if (st.sinceFoot > 26) { st.sinceFoot = 0; addFootprint(); }
+      if (d <= move + 2) { st.x = tx; st.y = ty; setMode("sniff", 2.2); return; }
+      st.x += (tx - st.x) / d * move; st.y += (ty - st.y) / d * move;
+      checkDetect();
+      return;
+    }
+
+    if (st.mode === "sniff") {
+      if (checkDetect()) return;
+      if (st.modeT >= st.modeDur) { st.cookieEaten = 6; setMode("retreat"); }
+      return;
+    }
+
+    if (st.mode === "retreat" || st.mode === "flee") {
+      const from = st.sneakFrom || { x: 150, y: 200 };
+      const d = dist(st.x, st.y, from.x, from.y);
+      const move = sp * (st.mode === "flee" ? 3.2 : 1.6) * dt;
+      st.angle = Math.atan2(from.y - st.y, from.x - st.x);
+      st.face = Math.cos(st.angle) < 0 ? -1 : 1;
+      st.walkPhase += dt * WALK_ANIM[st.speed] * (st.mode === "flee" ? 2.2 : 1);
+      st.sinceFoot += move;
+      if (st.sinceFoot > 26) { st.sinceFoot = 0; addFootprint(); }
+      if (d <= move + 2) {
+        st.x = from.x; st.y = from.y;
+        // resume the route from the nearest segment
+        const r = st.route; startRoute(r, st.x, st.y);
+        setMode("walk");
+        st.nextActIn = Math.max(st.nextActIn, 8);
+      } else { st.x += (from.x - st.x) / d * move; st.y += (from.y - st.y) / d * move; }
+      return;
+    }
+  }
+
+  function checkDetect() {
+    let hit = null;
+    for (const s of SENSORS) if (s.active && dist(st.x, st.y, s.x, s.y) < s.r) { hit = s; break; }
+    const shieldHit = st.shield && dist(st.x, st.y, HOME.x, HOME.y) < SHIELD_R + 40;
+    if (hit || shieldHit) {
+      if (hit) hit.alert = 2.2;
+      if (shieldHit) st.alertFlash = 2.2;
+      if (!hit && shieldHit) SENSORS.forEach(s => { if (s.active) s.alert = 1.2; });
+      setMode("flee");
+      return true;
+    }
+    return false;
+  }
+
+  /* ---------- drawing helpers ---------- */
+  let scale = 1, ox = 0, oy = 0, cw = 0, ch = 0;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = Math.max(1, r.width); ch = Math.max(1, r.height);
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = ch / cw > 1.15 ? cw / WW : Math.min(cw / WW, ch / WH);
+    ox = (cw - WW * scale) / 2; oy = (ch - WH * scale) / 2;
+  }
+  window.addEventListener("resize", () => { if (st.visible) resize(); });
+
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+  function drawPine(t) {
+    const s = t.s;
+    ctx.save(); ctx.translate(t.x, t.y);
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(0, 2, s * .6, s * .2, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#5a3a1e"; ctx.fillRect(-s * .1, -s * .25, s * .2, s * .3);
+    const g = t.sh > .5 ? "#1f6b34" : "#185a2c";
+    ctx.fillStyle = g;
+    for (let k = 0; k < 3; k++) {
+      const top = -s * (1.9 - k * .5), bot = -s * (.9 - k * .42), w = s * (.45 + k * .18);
+      ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(w, bot); ctx.lineTo(-w, bot); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255,255,255,.08)";
+    ctx.beginPath(); ctx.moveTo(0, -s * 1.9); ctx.lineTo(-s * .45, -s * .9); ctx.lineTo(-s * .1, -s * .9); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBackground() {
+    // forest floor fills whole canvas
+    ctx.fillStyle = "#1d4a26"; ctx.fillRect(0, 0, cw, ch);
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
+    // slightly lighter inner ground
+    ctx.fillStyle = "#23562c"; ctx.fillRect(-ox / scale, -oy / scale, cw / scale, ch / scale);
+    ctx.fillStyle = "#1d4a26";
+    // grass patches
+    for (let i = 0; i < 30; i++) {
+      const gx = (i * 137) % WW, gy = (i * 211) % WH;
+      ctx.fillStyle = i % 2 ? "rgba(60,130,60,.25)" : "rgba(20,60,30,.3)";
+      ctx.beginPath(); ctx.ellipse(gx, gy, 60, 26, 0, 0, 6.29); ctx.fill();
+    }
+    // clearing
+    const grd = ctx.createRadialGradient(HOME.x, HOME.y, 40, HOME.x, HOME.y, YARD_R + 40);
+    grd.addColorStop(0, "#4f8a3c"); grd.addColorStop(1, "rgba(79,138,60,0)");
+    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(HOME.x, HOME.y, YARD_R + 40, 0, 6.29); ctx.fill();
+
+    // creek
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = "#1b5f8a"; ctx.lineWidth = 50; ctx.beginPath();
+    CREEK.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+    ctx.strokeStyle = "#2f8fc4"; ctx.lineWidth = 38; ctx.stroke();
+    ctx.strokeStyle = "rgba(190,235,255,.45)"; ctx.lineWidth = 3;
+    ctx.setLineDash([18, 26]); ctx.lineDashOffset = -st.clock * 12; ctx.stroke(); ctx.setLineDash([]);
+    // wooden footbridge
+    ctx.save(); ctx.translate(BRIDGE.x, BRIDGE.y); ctx.rotate(0.08);
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(-22, -40, 48, 86);
+    for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? "#a86b34" : "#95592a"; ctx.fillRect(-24, -42 + i * 12, 48, 10); }
+    ctx.fillStyle = "#6e3f1a"; ctx.fillRect(-28, -44, 5, 88); ctx.fillRect(23, -44, 5, 88);
+    ctx.restore();
+  }
+
+  function drawCave() {
+    ctx.save(); ctx.translate(CAVE.x, CAVE.y);
+    ctx.fillStyle = "#6b6f78"; ctx.beginPath(); ctx.moveTo(-70, 40); ctx.quadraticCurveTo(-80, -40, -20, -55);
+    ctx.quadraticCurveTo(40, -70, 70, -10); ctx.quadraticCurveTo(85, 30, 70, 40); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#858a94"; ctx.beginPath(); ctx.moveTo(-50, -20); ctx.quadraticCurveTo(-10, -55, 40, -35); ctx.quadraticCurveTo(0, -40, -50, -20); ctx.fill();
+    ctx.fillStyle = "#14101a"; ctx.beginPath(); ctx.moveTo(-30, 40); ctx.lineTo(-30, 5); ctx.quadraticCurveTo(0, -30, 30, 5); ctx.lineTo(30, 40); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#3f7d3a"; ctx.beginPath(); ctx.ellipse(-40, -38, 26, 9, -.2, 0, 6.29); ctx.ellipse(35, -45, 24, 8, .2, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBerryBush(b) {
+    ctx.save(); ctx.translate(b.x, b.y);
+    ctx.fillStyle = "#2c7a34";
+    [[-18, 4, 20], [0, -8, 24], [20, 4, 20], [0, 10, 22]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill(); });
+    ctx.fillStyle = "#3f9a44"; ctx.beginPath(); ctx.arc(-6, -12, 12, 0, 6.29); ctx.fill();
+    const bs = [[-16, 0], [-4, -12], [10, -4], [18, 8], [-8, 12], [4, 6], [-20, 12]];
+    bs.forEach(([x, y], i) => { ctx.fillStyle = i % 2 ? "#e0245e" : "#d61f3c"; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.beginPath(); ctx.arc(x - 1.5, y - 1.5, 1.4, 0, 6.29); ctx.fill(); });
+    ctx.restore();
+  }
+
+  function drawLog(l, horiz) {
+    ctx.save(); ctx.translate(l.x, l.y); if (!horiz) ctx.rotate(.3);
+    ctx.fillStyle = "rgba(0,0,0,.25)"; rr(-44, -6, 92, 26, 10); ctx.fill();
+    ctx.fillStyle = "#7a4a24"; rr(-46, -14, 92, 26, 12); ctx.fill();
+    ctx.fillStyle = "#4f8a3c"; rr(-40, -16, 70, 8, 4); ctx.fill();
+    ctx.fillStyle = "#c99a5b"; ctx.beginPath(); ctx.ellipse(44, -1, 8, 13, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#2a170b"; ctx.beginPath(); ctx.ellipse(44, -1, 4.5, 8, 0, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRock(r) {
+    ctx.save(); ctx.translate(r.x, r.y); ctx.scale(r.s, r.s);
+    ctx.fillStyle = "#7d828c"; ctx.beginPath(); ctx.moveTo(-22, 10); ctx.lineTo(-16, -10); ctx.lineTo(4, -18); ctx.lineTo(22, -6); ctx.lineTo(20, 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#5f8f4a"; ctx.beginPath(); ctx.ellipse(-2, -12, 14, 5, -.1, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawShroom(m) {
+    ctx.save(); ctx.translate(m.x, m.y);
+    ctx.fillStyle = "#f3e6c8"; ctx.fillRect(-2.5, -6, 5, 8);
+    ctx.fillStyle = "#e0392b"; ctx.beginPath(); ctx.arc(0, -6, 8, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff"; [[-4, -9], [1, -11], [4, -8]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1.5, 0, 6.29); ctx.fill(); });
+    ctx.restore();
+  }
+
+  function drawFlower(f) {
+    ctx.save(); ctx.translate(f.x, f.y);
+    const cols = ["#ff8fc7", "#ffe066", "#ffffff", "#c39bff"];
+    ctx.fillStyle = cols[Math.floor(f.c * 4)];
+    for (let i = 0; i < 5; i++) { const a = i * 1.2566; ctx.beginPath(); ctx.arc(Math.cos(a) * 3.2, Math.sin(a) * 3.2, 2.6, 0, 6.29); ctx.fill(); }
+    ctx.fillStyle = "#ffb703"; ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHouse() {
+    const hx = HOME.x, hy = HOME.y;
+    ctx.save(); ctx.translate(hx, hy);
+    ctx.beginPath(); ctx.ellipse(0, 22, 34, 11, 0, 0, 6.29); ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fill();
+    ctx.fillStyle = "#9A3412"; ctx.fillRect(10, -30, 8, 16);
+    // smoke
+    for (let i = 0; i < 3; i++) { const p = (st.clock * .35 + i / 3) % 1; ctx.fillStyle = "rgba(230,230,230," + (0.45 * (1 - p)) + ")";
+      ctx.beginPath(); ctx.arc(14 + Math.sin(p * 6 + i) * 5, -34 - p * 34, 4 + p * 6, 0, 6.29); ctx.fill(); }
+    ctx.fillStyle = "#F5E6C8"; rr(-24, -10, 48, 32, 4); ctx.fill();
+    ctx.fillStyle = "#C2410C"; ctx.beginPath(); ctx.moveTo(-31, -8); ctx.lineTo(0, -34); ctx.lineTo(31, -8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#7C2D12"; rr(-6, 6, 12, 16, 2); ctx.fill();
+    const glow = .8 + .2 * Math.sin(st.clock * 2);
+    ctx.fillStyle = "rgba(253,224,71," + glow + ")"; ctx.fillRect(-19, -3, 9, 9); ctx.fillRect(10, -3, 9, 9);
+    ctx.fillStyle = "#7C2D12"; ctx.fillRect(-15, -3, 1.5, 9); ctx.fillRect(-19, 1, 9, 1.5); ctx.fillRect(14, -3, 1.5, 9); ctx.fillRect(10, 1, 9, 1.5);
+    ctx.restore();
+
+    if (st.shield) {
+      const alert = st.alertFlash > 0;
+      ctx.save(); ctx.beginPath(); ctx.arc(hx, hy, SHIELD_R, 0, 6.29);
+      ctx.strokeStyle = alert ? "rgba(255,90,70," + (.6 + .4 * Math.abs(Math.sin(st.clock * 10))) + ")" : "rgba(74,222,128,.85)";
+      ctx.lineWidth = alert ? 6 : 4; ctx.setLineDash([14, 8]); ctx.lineDashOffset = -st.clock * 10; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = alert ? "rgba(255,90,70,.14)" : "rgba(74,222,128,.09)"; ctx.fill(); ctx.restore();
+    }
+    if (st.radar) {
+      const R = YARD_R + 60;
+      ctx.save(); ctx.translate(hx, hy);
+      ctx.strokeStyle = "rgba(74,222,128,.25)"; ctx.lineWidth = 1.5;
+      [R * .5, R].forEach(r => { ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.stroke(); });
+      ctx.rotate(st.radarAngle);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, -.5, 0); ctx.closePath(); ctx.fillStyle = "rgba(74,222,128,.14)"; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(R, 0); ctx.strokeStyle = "rgba(74,222,128,.65)"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.restore();
+    }
+    if (st.cookie) {
+      ctx.save(); ctx.translate(COOKIE.x, COOKIE.y);
+      const eaten = st.cookieEaten > 0;
+      ctx.beginPath(); ctx.ellipse(0, 3, 22, 9, 0, 0, 6.29); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill();
+      ctx.fillStyle = "#d99a4e"; ctx.beginPath();
+      if (eaten) ctx.arc(0, 0, 15, .9, 5.6); else ctx.arc(0, 0, 15, 0, 6.29);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#a86b2a"; ctx.lineWidth = 2; ctx.stroke();
+      if (!eaten) { ctx.fillStyle = "#4a2a12"; [[-6, -4], [4, -6], [6, 4], [-3, 5], [0, 0]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.29); ctx.fill(); }); }
+      ctx.restore();
+    }
+  }
+
+  function drawSensor(s) {
+    const sx = s.x, sy = s.y;
+    if (s.active) {
+      ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, 6.29);
+      ctx.fillStyle = "rgba(56,189,248,.10)"; ctx.fill();
+      ctx.strokeStyle = "rgba(56,189,248,.45)"; ctx.lineWidth = 2; ctx.stroke();
+    }
+    if (s.alert > 0) {
+      for (let k = 0; k < 3; k++) {
+        const p = ((st.clock * .9 + k / 3) % 1);
+        ctx.beginPath(); ctx.arc(sx, sy, 16 + p * 70, 0, 6.29);
+        ctx.strokeStyle = "rgba(255,70,70," + (1 - p) * Math.min(1, s.alert) + ")"; ctx.lineWidth = 4; ctx.stroke();
+      }
+    }
+    ctx.save(); ctx.translate(sx, sy);
+    ctx.beginPath(); ctx.arc(0, 0, 15, 0, 6.29);
+    ctx.fillStyle = s.alert > 0 ? "#dc2626" : s.active ? "#0284C7" : "#334155"; ctx.fill();
+    ctx.strokeStyle = s.active ? "#BAE6FD" : "#64748B"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = s.active ? "#fff" : "#94A3B8"; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2;
+    if (s.id === "north") { rr(-7, -4.5, 14, 9, 2); ctx.fill(); ctx.fillRect(-3, -7, 5, 3); ctx.fillStyle = "#0284C7"; ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, 6.29); ctx.fill(); }
+    else if (s.id === "east") { ctx.beginPath(); ctx.arc(0, 0, 4, 0, 6.29); ctx.fill();
+      for (let a = 0; a < 6; a++) { const g = a * Math.PI / 3; ctx.beginPath(); ctx.moveTo(Math.cos(g) * 6, Math.sin(g) * 6); ctx.lineTo(Math.cos(g) * 9, Math.sin(g) * 9); ctx.stroke(); } }
+    else if (s.id === "south") { ctx.beginPath(); ctx.ellipse(0, 2.5, 4.4, 3.6, 0, 0, 6.29); ctx.fill();
+      [[-5, -3], [-1.8, -5.5], [1.8, -5.5], [5, -3]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1.7, 0, 6.29); ctx.fill(); }); }
+    else { ctx.beginPath(); ctx.moveTo(-7, 4); ctx.lineTo(-5.5, 2); ctx.lineTo(-5.5, -2); ctx.quadraticCurveTo(-5.5, -8, 0, -8); ctx.quadraticCurveTo(5.5, -8, 5.5, -2); ctx.lineTo(5.5, 2); ctx.lineTo(7, 4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 6.5, 2, 0, Math.PI); ctx.fill(); }
+    ctx.restore();
+  }
+
+  function drawBigfoot() {
+    const px = st.x, py = st.y;
+    const napping = st.mode === "nap";
+    ctx.save(); ctx.translate(px, py);
+    const pulse = .5 + .5 * Math.sin(st.clock * 3);
+    ctx.beginPath(); ctx.arc(0, -8, 42 + pulse * 6, 0, 6.29); ctx.strokeStyle = napping ? "rgba(170,190,255,.85)" : "rgba(255,196,61,.9)"; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -8, 34, 0, 6.29); ctx.fillStyle = napping ? "rgba(170,190,255,.16)" : "rgba(255,196,61,.18)"; ctx.fill();
+    if (st.ping > 0 && st.ping < 1) { ctx.beginPath(); ctx.arc(0, -8, 36 + st.ping * 90, 0, 6.29);
+      ctx.strokeStyle = "rgba(255,224,102," + (1 - st.ping) * .95 + ")"; ctx.lineWidth = 4; ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(0, 19, napping ? 24 : 18, 6, 0, 0, 6.29); ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fill();
+
+    if (napping) {
+      const br = Math.sin(st.clock * 1.6) * 1.2;
+      ctx.save(); ctx.scale(1.6, 1.6);
+      // curled-up sleeping body
+      ctx.fillStyle = "#5E381F"; ctx.beginPath(); ctx.ellipse(0, 6, 22, 10 + br * .3, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#6B4226"; ctx.beginPath(); ctx.ellipse(-2, 2 - br * .3, 18, 11 + br * .4, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#825232"; ctx.beginPath(); ctx.ellipse(0, 4, 10, 6, 0, 0, 6.29); ctx.fill();
+      // head resting
+      ctx.fillStyle = "#6B4226"; ctx.beginPath(); ctx.arc(14, -2, 9, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(9, -8); ctx.lineTo(13, -15); ctx.lineTo(19, -8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#9C6B49"; ctx.beginPath(); ctx.ellipse(17, -1, 5, 4.5, 0, 0, 6.29); ctx.fill();
+      // closed eyes
+      ctx.strokeStyle = "#2a170b"; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(15.5, -2, 1.8, .2, Math.PI - .2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(19.5, -2, 1.8, .2, Math.PI - .2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(17.5, 1, 1.8, .3, Math.PI - .3); ctx.stroke();
+      // feet poking out
+      ctx.fillStyle = "#4A2E1B"; ctx.beginPath(); ctx.ellipse(-20, 9, 6, 3.5, 0, 0, 6.29); ctx.fill();
+      ctx.restore();
+      // sleepy Z z z + moon + stars
+      for (let i = 0; i < 3; i++) {
+        const p = ((st.clock * .35 + i / 3) % 1);
+        const zx = 26 + p * 26 + i * 2, zy = -30 - p * 50, zs = 7 + i * 3;
+        ctx.globalAlpha = Math.sin(p * Math.PI);
+        ctx.strokeStyle = "#dbe4ff"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(zx, zy); ctx.lineTo(zx + zs, zy); ctx.lineTo(zx, zy + zs); ctx.lineTo(zx + zs, zy + zs); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#fff3b0"; ctx.beginPath(); ctx.arc(-30, -44, 9, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#1d4a26"; ctx.beginPath(); ctx.arc(-26, -47, 8, 0, 6.29); ctx.fill();
+      for (let i = 0; i < 3; i++) { const tw = .5 + .5 * Math.sin(st.clock * 3 + i * 2); ctx.globalAlpha = tw;
+        drawStar(-48 + i * 12, -30 - (i % 2) * 18, 3.5); }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      return;
+    }
+
+    ctx.scale(st.face, 1);
+    const moving = st.mode === "walk" || st.mode === "sneak" || st.mode === "retreat" || st.mode === "flee";
+    const sneak = st.mode === "sneak" || st.mode === "sniff";
+    const stride = moving ? Math.sin(st.walkPhase * 2.2) : 0;
+    const bob = moving ? Math.abs(Math.sin(st.walkPhase * 2.2)) * 2.5 : 0;
+    ctx.translate(0, -bob);
+    ctx.scale(1.6, 1.6);
+    if (sneak) { ctx.rotate(.18); ctx.translate(0, 3); }
+
+    ctx.save(); ctx.translate(-3, 2); ctx.rotate(-stride * .35); ctx.fillStyle = "#4A2E1B"; rr(-4, 0, 8, 13, 4); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(2, 12, 7.5, 3.5, 0, 0, 6.29); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(4, -10); ctx.rotate(-stride * .45 + .15); ctx.fillStyle = "#4A2E1B"; rr(-3.5, 0, 7, 15, 3.5); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#6B4226"; ctx.beginPath(); ctx.ellipse(0, -5, 11.5, 13.5, .12, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#825232"; ctx.beginPath(); ctx.ellipse(2, -5, 6.5, 8.5, .12, 0, 6.29); ctx.fill();
+    ctx.save(); ctx.translate(3, 2); ctx.rotate(stride * .35); ctx.fillStyle = "#5E381F"; rr(-4, 0, 8, 13, 4); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(3, 12, 8, 3.8, 0, 0, 6.29); ctx.fill(); ctx.restore();
+
+    // head (turns when looking around)
+    ctx.save();
+    if (st.mode === "look") ctx.translate(st.look * 3, 0);
+    ctx.fillStyle = "#6B4226"; ctx.beginPath(); ctx.arc(2, -20, 8.5, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-4, -24); ctx.lineTo(1, -31); ctx.lineTo(7, -24); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#9C6B49"; ctx.beginPath(); ctx.ellipse(5, -19.5, 5, 4.5, 0, 0, 6.29); ctx.fill();
+    const wide = st.wake > 0 || st.mode === "flee";
+    ctx.fillStyle = "#FFF7CC"; ctx.beginPath(); ctx.arc(4.2, -20.8, wide ? 2.4 : 1.8, 0, 6.29); ctx.arc(7.6, -20.8, wide ? 2.4 : 1.8, 0, 6.29); ctx.fill();
+    const eo = st.mode === "look" ? st.look * 1.2 : 0;
+    ctx.fillStyle = "#1E120A"; ctx.beginPath(); ctx.arc(4.6 + eo, -20.8, .95, 0, 6.29); ctx.arc(8.0 + eo, -20.8, .95, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#3A2010"; ctx.lineWidth = 1.3; ctx.beginPath();
+    if (st.mode === "sniff") ctx.arc(5.8, -17.6, 1.4, 0, 6.29); else ctx.arc(5.8, -18.2, 2.4, .15, Math.PI - .15);
+    ctx.stroke();
+    if (st.wake > 0) { ctx.fillStyle = "#fff3b0"; ctx.font = "bold 9px sans-serif"; }
+    ctx.restore();
+
+    // front arm: wave, snack, or swing
+    ctx.save(); ctx.translate(-3, -10);
+    const waving = st.wave > 0 || st.mode === "wave";
+    let arm;
+    if (waving) arm = -2.3 + Math.sin(st.clock * 14) * .45;
+    else if (st.mode === "snack") arm = -1.9 + Math.sin(st.modeT * 5) * .5;
+    else if (st.mode === "sniff") arm = -1.2;
+    else arm = stride * .45 - .15;
+    ctx.rotate(arm); ctx.fillStyle = "#5E381F"; rr(-3.5, 0, 7, 15, 3.5); ctx.fill();
+    if (st.mode === "snack") { ctx.fillStyle = "#d61f3c"; ctx.beginPath(); ctx.arc(0, 16, 3, 0, 6.29); ctx.fill(); }
+    ctx.restore();
+    // startled "!" sparkle when woken
+    if (st.wake > 0) { ctx.fillStyle = "#fff3b0"; ctx.save(); ctx.scale(st.face, 1); drawStar(14 * st.face, -46, 6); ctx.restore(); }
+    ctx.restore();
+
+    for (const b of st.berries) { ctx.globalAlpha = 1 - b.age / 1.2; ctx.fillStyle = "#e0245e";
+      ctx.beginPath(); ctx.arc(b.x + b.dx * b.age, b.y - b.age * 20, 3.5, 0, 6.29); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawStar(x, y, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * .45 : r;
+      ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); }
+    ctx.closePath(); ctx.fill();
+  }
+
+  function render() {
+    ctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
+    drawBackground();
+    // footprints
+    for (const f of st.footprints) {
+      const alpha = Math.max(0, .85 * (1 - f.age / 40));
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a);
+      ctx.fillStyle = "rgba(255,214,102," + alpha + ")";
+      ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 3.4, 0, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(7.6, -2.2, 1.4, 0, 6.29); ctx.arc(8.3, 0, 1.4, 0, 6.29); ctx.arc(7.6, 2.2, 1.4, 0, 6.29); ctx.fill();
+      ctx.restore();
+    }
+    flowers.forEach(drawFlower);
+    marginTrees.forEach(t => { if (t.y < -10 || t.y > WH + 10 || t.x < -10 || t.x > WW + 10) drawPine(t); });
+    marginFlowers.forEach(f => { if (f.y < 0 || f.y > WH || f.x < 0 || f.x > WW) drawFlower(f); });
+    rocks.forEach(drawRock);
+    shrooms.forEach(drawShroom);
+    drawLog(LOGS[0], true); drawLog(LOGS[1], false);
+    BERRIES.forEach(drawBerryBush);
+    drawCave();
+    // draw trees & characters in depth order
+    const items = trees.map(t => ({ y: t.y, f: () => drawPine(t) }));
+    SENSORS.forEach(s => items.push({ y: s.y, f: () => drawSensor(s) }));
+    items.push({ y: HOME.y + 20, f: drawHouse });
+    items.push({ y: st.y + 16, f: drawBigfoot });
+    items.sort((a, b) => a.y - b.y);
+    items.forEach(i => i.f());
+    // fireflies on top
+    for (const ff of fireflies) {
+      const x = ff.x + Math.sin(st.clock * ff.s + ff.p) * 18, y = ff.y + Math.cos(st.clock * ff.s * .8 + ff.p) * 12;
+      const g = .35 + .65 * Math.abs(Math.sin(st.clock * 1.3 + ff.p));
+      ctx.fillStyle = "rgba(255,240,140," + g * .25 + ")"; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(255,245,170," + g + ")"; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.29); ctx.fill();
+    }
+    ctx.restore();
+    updateHud();
+  }
+
+  /* ---------- HUD ---------- */
+  const dots = {};
+  document.querySelectorAll(".bf-sdot").forEach(d => dots[d.dataset.sensor] = d);
+  const shieldInd = $("#bf-shield-ind");
+  function updateHud() {
+    const d = dist(st.x, st.y, HOME.x, HOME.y);
+    const close = Math.max(0, Math.min(1, 1 - (d - 110) / 330));
+    marker.style.left = (close * 100) + "%";
+    SENSORS.forEach(s => { const el = dots[s.id]; if (!el) return;
+      el.classList.toggle("off", !s.active); el.classList.toggle("alert", s.alert > 0 && Math.floor(st.clock * 6) % 2 === 0); });
+    shieldInd.classList.toggle("off", !st.shield);
+    const setP = (id, on) => { const b = $(id); if (b) b.setAttribute("aria-pressed", String(on)); };
+    setP("#bf-play", !st.paused); setP("#bf-radar", st.radar); setP("#bf-shield", st.shield); setP("#bf-cookie", st.cookie);
+    SENSORS.forEach(s => setP("#bf-s-" + s.id, s.active));
+    ["slow", "medium", "fast"].forEach(k => setP("#bf-speed-" + k, st.speed === k));
+    $("#bf-play .ic-pause").style.display = st.paused ? "none" : "";
+    $("#bf-play .ic-play").style.display = st.paused ? "" : "none";
+  }
+
+  /* ---------- loop ---------- */
+  let last = 0, raf = 0;
+  function frame(now) {
+    if (!st.visible) { st.running = false; return; }
+    const dt = Math.min((now - last) / 1000, .1); last = now;
+    step(dt); render();
+    raf = requestAnimationFrame(frame);
+  }
+  function startLoop() { if (st.running) return; st.running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+
+  /* ---------- input ---------- */
+  canvas.addEventListener("pointerdown", e => {
+    const r = canvas.getBoundingClientRect();
+    const wx = ((e.clientX - r.left) - ox) / scale, wy = ((e.clientY - r.top) - oy) / scale;
+    if (dist(wx, wy, st.x, st.y) < 55) { pingBigfoot(); return; }
+    for (const s of SENSORS) if (dist(wx, wy, s.x, s.y) < 26) { s.active = !s.active; return; }
+    if (st.cookie && dist(wx, wy, COOKIE.x, COOKIE.y) < 26) { st.cookie = false; return; }
+    if (dist(wx, wy, HOME.x, HOME.y) < 50) { st.shield = !st.shield; return; }
+  });
+  const on = (id, fn) => { const b = $(id); b.addEventListener("pointerdown", e => e.preventDefault()); b.addEventListener("click", () => { b.blur(); fn(); }); };
+  on("#bf-play", () => { st.paused = !st.paused; });
+  ["slow", "medium", "fast"].forEach(k => on("#bf-speed-" + k, () => { st.speed = k; }));
+  on("#bf-ping", pingBigfoot);
+  on("#bf-radar", () => { st.radar = !st.radar; });
+  on("#bf-shield", () => { st.shield = !st.shield; });
+  on("#bf-cookie", () => { st.cookie = !st.cookie; if (st.cookie) { st.cookieTimer = 4; st.cookieEaten = 0; } });
+  SENSORS.forEach(s => on("#bf-s-" + s.id, () => { s.active = !s.active; }));
+
+  /* ---------- view switching ---------- */
+  function setHash(h) { try { history.replaceState(null, "", h || location.pathname); } catch (e) {} }
+  function enterBigfoot(pushHash) {
+    ["#start", "#play", "#done"].forEach(s => $(s).classList.add("hidden"));
+    $("#app2").classList.add("hidden");
+    bfApp.classList.remove("hidden");
+    document.body.classList.add("bigfoot-on");
+    st.visible = true;
+    resize(); startLoop();
+    if (pushHash !== false) setHash("#bigfoot");
+  }
+  function leaveBigfoot() {
+    st.visible = false;
+    bfApp.classList.add("hidden");
+    document.body.classList.remove("bigfoot-on");
+    $("#start").classList.remove("hidden");
+    setHash("");
+  }
+  on("#go-bigfoot", () => enterBigfoot());
+  on("#bf-home", leaveBigfoot);
+  // keep hash in sync when leaving via other routes
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#bigfoot") { if (!st.visible) enterBigfoot(false); }
+    else if (st.visible) leaveBigfoot();
+  });
+  const wantsBigfoot = location.hash === "#bigfoot" || /^\/bigfoot\/?$/.test(location.pathname);
+  if (wantsBigfoot) enterBigfoot(location.hash !== "#bigfoot");
+
+  window.__bigfootDebug = {
+    state: () => ({ mode: st.mode, x: Math.round(st.x), y: Math.round(st.y), route: st.route, speed: st.speed, paused: st.paused, cookie: st.cookie, shield: st.shield, visible: st.visible }),
+    nap: () => { setMode("nap", 30); },
+    snack: () => { setMode("snack", 20); },
+    look: () => { setMode("look", 20); },
+    sneak: () => { st.cookie = true; st.cookieTimer = 0.01; },
+    teleport: (x, y) => { st.x = x; st.y = y; },
+    ff: (secs) => { for (let t = 0; t < secs; t += 1 / 30) step(1 / 30); render(); },
+    sensors: () => SENSORS.map(s => ({ id: s.id, active: s.active, alert: s.alert > 0 })),
+  };
+})();
 })();
 </script>
 </body>
