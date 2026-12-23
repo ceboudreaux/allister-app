@@ -83,7 +83,7 @@ Teaches touch typing with both hands, one lesson at a time. The QWERTY keyboard 
 
 ## 3. Bigfoot Tracker
 
-An icon-only forest map where Bigfoot wanders, hides, and sneaks, while the family and their home-security gadgets try to spot him. Everything is drawn on one canvas.
+An icon-only forest map where Bigfoot wanders, hides, and sneaks, while the family and their home-security gadgets try to find him. Finding Bigfoot is the main challenge: he is concealed by default and a sighting has to be earned slowly by exploring, following clues, and watching with flashlights or sensors. Everything is drawn on one canvas.
 
 ### Map and landmarks
 
@@ -114,8 +114,8 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 | Control | Caption | What it does |
 | --- | --- | --- |
 | Play/Pause | Pause / Play | Pauses or resumes Bigfoot, the family, the tabby, and the day/night cycle. |
-| Ping | Ping Bigfoot | Sends a ring out from Bigfoot. If he is napping he wakes up startled and waves; otherwise he waves. |
-| Radar | Toggle radar | Turns the rotating green radar sweep around the house on or off (on by default). |
+| Ping | Ping Bigfoot | If Bigfoot is in view, he waves and quietly slips back into cover. If he is hidden, Ping does not reveal where he is; it only makes the cover he is hiding behind rustle (or ripples the water if he is drinking). |
+| Radar | Toggle radar | Turns the rotating green radar sweep around the house on or off (on by default). When the sweep crosses a moving Bigfoot inside its range, it gives only a brief, soft glimpse of him (about 2.5 seconds, fading), as a hint to go and investigate. |
 | Shield | Toggle house shield | Turns the dashed green shield ring around the house on or off (on by default). |
 | Lights | House security lights | Turns the house security lights on or off (on by default); they light up the house and backyard at night. |
 | Cookie | Plant cookie trap | Plants a cookie on a plate just southeast of the house, or removes it. |
@@ -124,7 +124,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 
 **Tapping the map**
 
-- **Bigfoot:** same as Ping.
+- **Bigfoot:** same as Ping (only works as a tap on him while he is visible; tapping the spot where a hidden Bigfoot is only makes his cover rustle).
 - **A family member or the tabby:** selects them.
 - **A sensor on the map:** toggles it.
 - **The planted cookie:** removes it.
@@ -140,21 +140,24 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 - **Switching:** Clicking another family member who is already outside selects them instead.
 - **Going back in:** Clicking the **selected** family member's button again, or clicking the **house** while they are selected, makes them walk back to the front door, fade out, and disappear inside. Clicking the button of someone who is walking back in brings them out again.
 - **Moving:** Tap anywhere on the map to walk the selected character there (a marker in their shirt color shows the target), or hold the arrow keys / WASD.
-- **Finding Bigfoot:** When Mom, Dad, or Allister gets close to Bigfoot (within 72 units), a celebration starts: stars, hearts, and sparkles, the finder jumps and waves, and Bigfoot waves. It lasts 3.6 seconds. Then Bigfoot hops to the route spot farthest from the family outside and keeps walking. Finds can't happen again for 5 seconds, or while Bigfoot is sneaking, sniffing, fleeing, or retreating from the cookie. The tabby does not trigger this celebration.
+- **Finding Bigfoot:** There is no celebration, score, or teleport any more. When Mom, Dad, Allister, or the tabby comes near Bigfoot in daylight (within about 140 units, or about 118 if he is tucked behind cover), he smoothly fades into view and usually pauses to look around curiously, turning toward whoever found him. After about 6 seconds he quietly slips away to nearby cover away from the family and fades out of sight, then the hide-and-seek can begin again. At night the family sees him when he is inside a flashlight beam, or very close (within about 58 units).
 - **Tabby cat on its own:** The tabby can also wander out by itself from the front door. The first automatic visit can happen after 60 seconds; after any outing ends (the tabby goes back inside), the next automatic visit waits at least **300 seconds (5 minutes)**. On an automatic visit the tabby roams toward Bigfoot's area, stopping to sniff.
 - **Tabby cat scared by Bigfoot:** If the tabby gets within 85 units of Bigfoot, it jumps in fright with its tail puffed up, shows a "!" and a sweat drop, and after about 1 second runs back into the house.
 - **Tabby cat under player control:** The tabby button works like the family buttons, so the tabby can be brought out, selected, walked, and sent inside on demand, ignoring the 5-minute automatic cooldown. Tapping the map or pressing movement keys while an automatically visiting tabby is selected takes control of it. While the tabby is scared, movement input is ignored.
 
 ### Bigfoot's behavior
 
-- **Pace:** Bigfoot always walks slowly (15 world units per second). He leaves golden footprints that fade over about 40 seconds. A pulsing ring marks him.
+- **Pace:** Bigfoot always walks slowly (15 world units per second). He leaves subtle muddy footprints that fade over about 18 seconds, so kids can follow his trail.
+- **Concealed by default:** Bigfoot is invisible (fully transparent) unless something reveals him, and there is no ring around him. The only exception is a very faint, fleeting shadow silhouette that can appear now and then while he walks across open ground in daylight. At night he is not lit by moonlight and his eyes do not glint unless he has been spotted.
+- **What reveals him:** a family member or the tabby nearby in daylight; at night, a family flashlight beam, standing very close to him, or the house security lights (when he is near the lit house); an active N/S/E/W sensor while he is inside its circle (with a calm, soft glow instead of flashing); and briefly, the radar sweep. He fades in and out smoothly.
+- **Clues:** muddy footprints; the tree, boulder, log, berry bush, or cave he is hiding behind sways gently every few seconds; concentric ripples spread on the river while he drinks, even if he is concealed; berries he drops while snacking stay faintly visible; and a cookie draws him out of cover toward the yard, where someone watching nearby can catch a sighting.
 - **Routes:** He follows closed loops of waypoints and chooses among **4 routes**: an outer loop past the cave, log, berries, and bridge; a loop that crosses the wooden bridge and wanders the south woods; a loop that visits the cave and naps under the pines; and a berry loop on the east side. Each time he completes a loop there is a 70% chance he switches to a different one. If he can't get closer to a waypoint for 6 seconds, he moves on to the next one.
 - **Stops along the way:** At waypoints marked for it (once enough time has passed since the last activity), he:
   - **Naps** for 14–22 seconds, curled up with closed eyes, floating Z z z, a crescent moon, and twinkling stars.
   - **Snacks** on berries for 6–9 seconds, holding a berry and dropping a few.
   - **Drinks** at the creek for 6–9 seconds, crouching at the water's edge and scooping water with ripples and splashes.
   - **Looks around** for 4–6 seconds, turning his head. Sometimes (35% chance) he looks around at an ordinary waypoint too.
-- **Waking up:** Tapping Bigfoot or pressing Ping wakes a napping Bigfoot; he is startled (wide eyes and a sparkle) and waves. Finding him with a family member also wakes him.
+- **Waking up:** A napping Bigfoot is hidden like the rest of the time (no Z z z showing). If he is spotted while napping, he can be seen asleep; tapping a visible Bigfoot or pressing Ping makes him slip away into cover.
 - **Starts and stops on his own:** While roaming, every 4–9 seconds he pauses. If cover is within 120 units he walks to it first, then pauses for 2.5–5.5 seconds; otherwise he pauses where he is for 2–5 seconds, glancing around.
 - **Hiding and sneaking with cover:** He prefers to travel from cover to cover, hopping between trees, boulders, hollow logs, berry bushes, and the cave on the way to his next waypoint (trees are favored slightly). While pausing, looking around, or walking near cover, he crouches and tucks behind it so it partly hides him.
 - **Avoiding security and people:** He steers around active N/S/E/W sensor zones (sensor radius plus 14 units), the house shield when it is on (plus 12 units), and **stationary** Mom, Dad, or Allister who are outside (within 86 units). He won't choose cover inside those zones. The tabby is not avoided this way.
@@ -172,7 +175,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
   - If the security lights are on, they light the area around the house and the backyard.
   - Mom, Dad, and Allister shine a flashlight beam in the direction they are walking or facing while outside.
   - The tabby's eyes glow green.
-  - Bigfoot is faintly lit by moonlight, and his eyes glint yellow (not while napping).
+  - Bigfoot stays hidden in the dark unless a flashlight, the house security lights, or another reveal shows him; once spotted at night, his eyes glint yellow (not while napping).
 
 ### Saved data
 

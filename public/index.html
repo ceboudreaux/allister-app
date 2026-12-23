@@ -1396,9 +1396,12 @@
   }
 
   function pingBigfoot() {
-    st.ping = 0.001;
-    if (st.mode === "nap") { st.wake = 1.2; setMode("wave", 1.6); st.nextActIn = rnd(20, 30); }
-    else { st.wave = 1.6; }
+    // (#5) If Bigfoot is in view, tapping him (or Ping) makes him slip quietly back into cover.
+    // If he is hidden, Ping does not give away his spot: it only stirs the cover he is hiding behind.
+    if (vis.a > .35) { st.wave = 1.2; slipAway(true); return; }
+    const hc = hidingCover();
+    if (hc) startRustle(hc);
+    else if (st.mode === "drink") vis.ripples.push({ x: st.x, y: st.y + 30, age: 0 });
   }
 
 
@@ -1527,7 +1530,7 @@
     if (st.alertFlash > 0) st.alertFlash -= dt;
     SENSORS.forEach(s => { if (s.alert > 0) s.alert -= dt; });
     st.footprints.forEach(f => f.age += dt);
-    st.footprints = st.footprints.filter(f => f.age < 40);
+    st.footprints = st.footprints.filter(f => f.age < FOOT_LIFE);
     st.berries.forEach(b => b.age += dt);
     st.berries = st.berries.filter(b => b.age < 1.2);
     if (st.cookieEaten > 0) st.cookieEaten -= dt;
@@ -1734,6 +1737,7 @@
   function drawPine(t) {
     const s = t.s;
     ctx.save(); ctx.translate(t.x, t.y);
+    const swp = rustleSway(t, .07); if (swp) { ctx.translate(0, 2); ctx.rotate(swp); ctx.translate(0, -2); }
     ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(0, 2, s * .6, s * .2, 0, 0, 6.29); ctx.fill();
     ctx.fillStyle = "#5a3a1e"; ctx.fillRect(-s * .1, -s * .25, s * .2, s * .3);
     const g = t.sh > .5 ? "#1f6b34" : "#185a2c";
@@ -1913,6 +1917,7 @@
 
   function drawCave() {
     ctx.save(); ctx.translate(CAVE.x, CAVE.y);
+    const swc = rustleSway(CAVE, .05); if (swc) { ctx.translate(0, 40); ctx.rotate(swc); ctx.translate(0, -40); }
     ctx.fillStyle = "#6b6f78"; ctx.beginPath(); ctx.moveTo(-70, 40); ctx.quadraticCurveTo(-80, -40, -20, -55);
     ctx.quadraticCurveTo(40, -70, 70, -10); ctx.quadraticCurveTo(85, 30, 70, 40); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#858a94"; ctx.beginPath(); ctx.moveTo(-50, -20); ctx.quadraticCurveTo(-10, -55, 40, -35); ctx.quadraticCurveTo(0, -40, -50, -20); ctx.fill();
@@ -1923,6 +1928,7 @@
 
   function drawBerryBush(b) {
     ctx.save(); ctx.translate(b.x, b.y);
+    const swb = rustleSway(b, .09); if (swb) { ctx.translate(0, 24); ctx.rotate(swb); ctx.translate(0, -24); }
     ctx.fillStyle = "#2c7a34";
     [[-18, 4, 20], [0, -8, 24], [20, 4, 20], [0, 10, 22]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill(); });
     ctx.fillStyle = "#3f9a44"; ctx.beginPath(); ctx.arc(-6, -12, 12, 0, 6.29); ctx.fill();
@@ -1933,7 +1939,7 @@
   }
 
   function drawLog(l, horiz) {
-    ctx.save(); ctx.translate(l.x, l.y); if (!horiz) ctx.rotate(.3);
+    ctx.save(); ctx.translate(l.x, l.y + rustleSway(l, 30) * 12); if (!horiz) ctx.rotate(.3); ctx.rotate(rustleSway(l, .05));
     ctx.fillStyle = "rgba(0,0,0,.25)"; rr(-44, -6, 92, 26, 10); ctx.fill();
     ctx.fillStyle = "#7a4a24"; rr(-46, -14, 92, 26, 12); ctx.fill();
     ctx.fillStyle = "#4f8a3c"; rr(-40, -16, 70, 8, 4); ctx.fill();
@@ -1943,7 +1949,7 @@
   }
 
   function drawRock(r) {
-    ctx.save(); ctx.translate(r.x, r.y); ctx.scale(r.s, r.s);
+    ctx.save(); ctx.translate(r.x + rustleSway(r, 22) * 14, r.y); ctx.scale(r.s, r.s);
     ctx.fillStyle = "#7d828c"; ctx.beginPath(); ctx.moveTo(-22, 10); ctx.lineTo(-16, -10); ctx.lineTo(4, -18); ctx.lineTo(22, -6); ctx.lineTo(20, 10); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#5f8f4a"; ctx.beginPath(); ctx.ellipse(-2, -12, 14, 5, -.1, 0, 6.29); ctx.fill();
     ctx.restore();
@@ -2086,15 +2092,190 @@
     ctx.restore();
   }
 
+
+  /* ================= (#5) Concealment & slow discovery =================
+     Bigfoot is hidden by default. He is revealed only when someone finds him:
+     a family member (or the tabby) close by in daylight, a flashlight beam or the house
+     security lights at night, or an active N/S/E/W sensor. The radar gives only a brief
+     fading glimpse. Otherwise the clues are muddy footprints, rustling cover and river ripples. */
+  const vis = { a: 0, draw: 0, shadow: 0, shadowOnly: false, glimpse: 0, slip: 0, calm: 0, seen: false, by: "", peeking: false, peekT: 0, rustleIn: 3, prevRadar: 0, ripples: [], spots: 0 };
+  const SIGHT_R = 140, SIGHT_R_COVER = 118, NIGHT_NEAR_R = 58, FOOT_LIFE = 18;
+  const isMovingMode = () => ["walk", "sneak", "retreat", "flee"].includes(st.mode);
+  function famBeamAngle(f) {
+    return (f.kx || f.ky) && f.kang !== undefined ? f.kang : (f.hang !== undefined ? f.hang : (f.face < 0 ? Math.PI : 0));
+  }
+  function inBeam(f, x, y, len, spread) {
+    const bx = f.x, by = f.y - 18 * (f.h || 1);
+    const d = dist(bx, by, x, y);
+    if (d < 26) return true;
+    if (d > len) return false;
+    let da = Math.atan2(y - by, x - bx) - famBeamAngle(f);
+    da = Math.atan2(Math.sin(da), Math.cos(da));
+    return Math.abs(da) < spread;
+  }
+  // nearest cover Bigfoot is tucked behind (uses the cover's standing spot)
+  function hidingCover() {
+    let best = null, bd = 1e9;
+    for (const c of COVERS) { const d = dist(st.x, st.y, c.x, c.y); if (d < bd) { bd = d; best = c; } }
+    return bd < 34 ? best : null;
+  }
+  function coverRustleTarget(c) {
+    if (!c) return null;
+    if (c.kind === "cave") return CAVE;
+    return c.ref;
+  }
+  function startRustle(c) {
+    const t = coverRustleTarget(c);
+    if (!t) return;
+    t.rustle = 1.3; t.rustleKind = c.kind;
+  }
+  function slipAway(tap) {
+    if (vis.slip > 0) return;
+    vis.slip = 1; vis.peeking = false;
+    vis.calm = tap ? 7 : 5.5;
+    const obs = visibleAll();
+    let best = null, bs = -1e9;
+    for (const c of COVERS) {
+      const d = dist(st.x, st.y, c.x, c.y);
+      if (d > 210) continue;
+      const fromObs = obs.length ? Math.min(...obs.map(f => dist(c.x, c.y, f.x, f.y))) : 150;
+      const score = fromObs * .8 - d * .35 - (coverBlocked(c, null) ? 60 : 0);
+      if (score > bs) { bs = score; best = c; }
+    }
+    st.detour = null; st.pauseHide = false; st.cover = null; st.coverGoal = null;
+    if (best && dist(st.x, st.y, best.x, best.y) > 14) { st.detour = { x: best.x, y: best.y }; st.slipCover = best; }
+    else if (st.mode !== "flee") setMode("pause", rnd(1.5, 2.5));
+  }
+  function visStep(dt) {
+    if (st.paused) return;
+    const dk = darkness();
+    let target = 0, by = "";
+    const watchers = visibleAll().filter(m => m.hs !== "returning" || true);
+    for (const f of watchers) {
+      const d = dist(f.x, f.y, st.x, st.y - 8);
+      const R = st.hide > .45 ? SIGHT_R_COVER : SIGHT_R;
+      // daylight sightline (fades out through dusk)
+      if (dk < .85 && d < R) { const k = (1 - dk) * (d < R * .7 ? 1 : 1 - (d - R * .7) / (R * .3) * .35); if (k > target) { target = k; by = f.id; } }
+      // at night: flashlight beam (family) or the tabby padding right up to him
+      if (dk > .15) {
+        const lit = f.id === "tabby" ? d < 60 : inBeam(f, st.x, st.y - 8, 200, .50);
+        if (lit || d < NIGHT_NEAR_R) { const k = dk; if (k > target) { target = k; by = f.id; } }
+      }
+    }
+    for (const sn of SENSORS) if (sn.active && dist(st.x, st.y, sn.x, sn.y) < sn.r + 4) { if (target < .95) { target = .95; by = "sensor-" + sn.id; } }
+    if (day.lights && dk > .15 && dist(st.x, st.y, HOME.x, HOME.y) < 170) { const k = dk * .95; if (k > target) { target = k; by = "house-lights"; } }
+    // radar: brief soft glimpse when the sweep line crosses a moving Bigfoot inside radar range
+    if (st.radar) {
+      const R = YARD_R + 60;
+      const a = Math.atan2(st.y - HOME.y, st.x - HOME.x);
+      const dB = dist(st.x, st.y, HOME.x, HOME.y);
+      const norm = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+      if (dB < R && isMovingMode() && norm(st.radarAngle - a) >= 0 && norm(vis.prevRadar - a) < 0 && Math.abs(norm(st.radarAngle - vis.prevRadar)) < 1) vis.glimpse = 2.5;
+    }
+    vis.prevRadar = st.radarAngle;
+    if (vis.glimpse > 0) vis.glimpse = Math.max(0, vis.glimpse - dt);
+    const gl = vis.glimpse > 0 ? .62 * Math.min(1, vis.glimpse / 1.6) * Math.min(1, (2.5 - vis.glimpse) / .25 + .3) : 0;
+
+    const seen = target > .3;
+    if (seen && !vis.seen) { vis.spots++; vis.peekT = 0; }
+    vis.seen = seen; vis.by = by;
+    if (vis.calm > 0) vis.calm -= dt;
+    // spotted by someone nearby: pause and peek curiously for a moment
+    if (seen && by && !by.startsWith("sensor") && vis.calm <= 0 && vis.slip <= 0 && !["flee", "sneak", "sniff", "retreat", "nap"].includes(st.mode)) {
+      if (!vis.peeking) {
+        vis.peeking = true; vis.peekT = 0;
+        if (st.mode !== "drink" && st.mode !== "snack") { st.detour = null; st.pauseHide = false; setMode("look", rnd(3.5, 5)); }
+      }
+    }
+    if (vis.peeking) {
+      vis.peekT += dt;
+      const watcher = watchers.find(f => f.id === by);
+      if (watcher) st.face = watcher.x < st.x ? -1 : 1;
+      if (vis.peekT > 6.5 || !seen) { vis.peeking = false; if (seen) slipAway(false); else vis.calm = 2; }
+    }
+    if (vis.slip > 0) {
+      if (st.detour && st.slipCover && dist(st.x, st.y, st.detour.x, st.detour.y) < 12) { st.detour = null; }
+      vis.slip = (st.detour && st.mode === "walk") || vis.slipT === undefined ? vis.slip : vis.slip;
+      vis.slipT = (vis.slipT || 0) + dt;
+      if ((!st.detour && vis.slipT > .6) || vis.slipT > 7) { vis.slip = 0; vis.slipT = 0; st.slipCover = null; if (st.mode === "walk") setMode("pause", rnd(2, 4)); }
+    } else vis.slipT = 0;
+
+    let want = target;
+    if (vis.slip > 0) want = Math.min(want, .0 + (vis.slipT < 1.2 ? target * (1 - vis.slipT / 1.2) : 0));
+    want = Math.max(want, gl);
+    const rate = want > vis.a ? 1.6 : (vis.slip > 0 ? 1.3 : .9);
+    vis.a += (want - vis.a) * Math.min(1, dt * rate);
+    if (vis.a < .004) vis.a = 0;
+
+    // faint fleeting shadow only while walking through open ground in daylight, and only now and then
+    const open = nearCover() > 80 && st.hide < .3 && isMovingMode();
+    const flicker = Math.max(0, Math.sin(st.clock * .55)) ** 3;
+    const shadowWant = (dk < .5 && open && vis.a < .2) ? .17 * flicker * (1 - dk * 2) : 0;
+    vis.shadow += (shadowWant - vis.shadow) * Math.min(1, dt * 1.5);
+    vis.shadowOnly = vis.a < .2 && vis.shadow > vis.a;
+    vis.draw = vis.shadowOnly ? vis.shadow : vis.a;
+
+    // rustling cover: when he is tucked behind cover, it sways gently now and then
+    vis.rustleIn -= dt;
+    const hc = hidingCover();
+    if (hc && (st.hide > .35 || st.mode === "pause" || st.mode === "look" || st.mode === "nap")) {
+      if (vis.rustleIn <= 0) { startRustle(hc); vis.rustleIn = rnd(3.5, 7); }
+    } else if (vis.rustleIn <= 0) vis.rustleIn = 1.5;
+    for (const t of trees) if (t.rustle > 0) t.rustle -= dt;
+    for (const t of rocks) if (t.rustle > 0) t.rustle -= dt;
+    for (const t of LOGS) if (t.rustle > 0) t.rustle -= dt;
+    for (const t of BERRIES) if (t.rustle > 0) t.rustle -= dt;
+    if (CAVE.rustle > 0) CAVE.rustle -= dt;
+
+    // river ripples keep spreading while he drinks (visible even if he is concealed)
+    if (st.mode === "drink" && Math.random() < dt * 1.1) vis.ripples.push({ x: st.x + rnd(-6, 6), y: st.y + 30, age: 0 });
+    vis.ripples.forEach(r => r.age += dt);
+    vis.ripples = vis.ripples.filter(r => r.age < 3.2);
+  }
+  function rustleSway(t, amp) { return t && t.rustle > 0 ? Math.sin(t.rustle * 16) * amp * Math.min(1, t.rustle / .5) * Math.min(1, (1.3 - t.rustle) / .15) : 0; }
+  function drawDrinkRipples() {
+    for (let k = 0; k < 3; k++) {
+      const p = ((st.clock * .8 + k / 3) % 1);
+      ctx.beginPath(); ctx.ellipse(st.x, st.y + 30, 8 + p * 26, 3 + p * 8, 0, 0, 6.29);
+      ctx.strokeStyle = "rgba(220,248,255," + (1 - p) * .8 + ")"; ctx.lineWidth = 2; ctx.stroke();
+    }
+  }
+  function drawClueRipples() {
+    if (st.mode === "drink") drawDrinkRipples();
+    for (const r of vis.ripples) {
+      const p = r.age / 3.2;
+      ctx.beginPath(); ctx.ellipse(r.x, r.y, 6 + p * 30, 2.5 + p * 10, 0, 0, 6.29);
+      ctx.strokeStyle = "rgba(225,248,255," + (1 - p) * .55 + ")"; ctx.lineWidth = 1.8; ctx.stroke();
+    }
+  }
+  function drawRadarGlimpse() {
+    if (vis.glimpse <= 0) return;
+    const k = Math.min(1, vis.glimpse / 1.8);
+    ctx.save();
+    const g = ctx.createRadialGradient(st.x, st.y - 8, 2, st.x, st.y - 8, 26);
+    g.addColorStop(0, "rgba(170,255,200," + .55 * k + ")"); g.addColorStop(1, "rgba(170,255,200,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(st.x, st.y - 8, 26, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+
   function drawBigfoot() {
     const px = st.x, py = st.y;
+    const bfA = vis.draw;
+    // dropped berries stay a faint clue even when he is concealed
+    for (const b of st.berries) { ctx.globalAlpha = .7 * (1 - b.age / 1.2); ctx.fillStyle = "#e0245e";
+      ctx.beginPath(); ctx.arc(b.x + b.dx * b.age, b.y - b.age * 20, 3.5, 0, 6.29); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    if (bfA < .015) { return; }
+    ctx.save();
+    ctx.globalAlpha = bfA;
     const napping = st.mode === "nap";
     ctx.save(); ctx.translate(px, py);
-    const pulse = .5 + .5 * Math.sin(st.clock * 3);
-    ctx.beginPath(); ctx.arc(0, -8, 42 + pulse * 6, 0, 6.29); ctx.strokeStyle = napping ? "rgba(170,190,255,.85)" : "rgba(255,196,61,.9)"; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -8, 34, 0, 6.29); ctx.fillStyle = napping ? "rgba(170,190,255,.16)" : "rgba(255,196,61,.18)"; ctx.fill();
-    if (st.ping > 0 && st.ping < 1) { ctx.beginPath(); ctx.arc(0, -8, 36 + st.ping * 90, 0, 6.29);
-      ctx.strokeStyle = "rgba(255,224,102," + (1 - st.ping) * .95 + ")"; ctx.lineWidth = 4; ctx.stroke(); }
+    // (#5) No permanent ring around Bigfoot. A calm, soft sighting glow only while he is revealed.
+    if (vis.a > .02 && !vis.shadowOnly) {
+      const g = ctx.createRadialGradient(0, -8, 6, 0, -8, 46);
+      g.addColorStop(0, "rgba(255,244,205," + .30 * vis.a + ")"); g.addColorStop(.7, "rgba(255,244,205," + .12 * vis.a + ")"); g.addColorStop(1, "rgba(255,244,205,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -8, 46, 0, 6.29); ctx.fill();
+    }
     ctx.beginPath(); ctx.ellipse(0, 19, napping ? 34 : 18, napping ? 7 : 6, 0, 0, 6.29); ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fill();
 
     if (napping) {
@@ -2120,21 +2301,22 @@
       for (let i = 0; i < 3; i++) {
         const p = ((st.clock * .35 + i / 3) % 1);
         const zx = 34 + p * 28 + i * 2, zy = -40 - p * 56, zs = 10 + i * 4;
-        ctx.globalAlpha = Math.sin(p * Math.PI);
+        ctx.globalAlpha = bfA * Math.sin(p * Math.PI);
         ctx.strokeStyle = "#eef2ff"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(zx, zy); ctx.lineTo(zx + zs, zy); ctx.lineTo(zx, zy + zs); ctx.lineTo(zx + zs, zy + zs); ctx.stroke();
       }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = bfA;
       ctx.fillStyle = "#fff3b0"; ctx.beginPath(); ctx.arc(-44, -58, 12, 0, 6.29); ctx.fill();
       ctx.fillStyle = "#1d4a26"; ctx.beginPath(); ctx.arc(-39, -62, 10.5, 0, 6.29); ctx.fill();
-      for (let i = 0; i < 3; i++) { const tw = .5 + .5 * Math.sin(st.clock * 3 + i * 2); ctx.globalAlpha = tw;
+      for (let i = 0; i < 3; i++) { const tw = .5 + .5 * Math.sin(st.clock * 3 + i * 2); ctx.globalAlpha = bfA * tw;
         drawStar(-64 + i * 13, -40 - (i % 2) * 20, 4.8); }
-      ctx.globalAlpha = 1;
-      ctx.restore();
+      ctx.globalAlpha = bfA;
+      ctx.restore(); ctx.restore();
       return;
     }
 
     if (st.mode === "drink") {
+      drawDrinkRipples();
       // crouch at the water's edge and scoop water (creek is below, so face downward)
       const scoop = Math.sin(st.modeT * 2.6); // -1 down at water, 1 up at mouth
       ctx.save(); ctx.translate(0, 6); ctx.scale(1.6, 1.6);
@@ -2159,16 +2341,10 @@
       ctx.beginPath(); ctx.moveTo(8, -10); ctx.lineTo(4, handY); ctx.stroke();
       if (scoop < -.2) { ctx.fillStyle = "rgba(150,220,240,.85)"; ctx.beginPath(); ctx.ellipse(0, handY + 1, 5, 2.5, 0, 0, 6.29); ctx.fill(); }
       ctx.restore();
-      // ripples on the water in front of him
-      for (let k = 0; k < 3; k++) {
-        const p = ((st.clock * .8 + k / 3) % 1);
-        ctx.beginPath(); ctx.ellipse(st.x, st.y + 30, 8 + p * 26, 3 + p * 8, 0, 0, 6.29);
-        ctx.strokeStyle = "rgba(220,248,255," + (1 - p) * .8 + ")"; ctx.lineWidth = 2; ctx.stroke();
-      }
-      for (const d of (st.drinkDrops || [])) { ctx.globalAlpha = 1 - d.age / .7; ctx.fillStyle = "#bfeeff";
+      for (const d of (st.drinkDrops || [])) { ctx.globalAlpha = bfA * (1 - d.age / .7); ctx.fillStyle = "#bfeeff";
         ctx.beginPath(); ctx.ellipse(d.x, d.y, 2, 3, 0, 0, 6.29); ctx.fill(); }
-      ctx.globalAlpha = 1;
-      ctx.restore();
+      ctx.globalAlpha = bfA;
+      ctx.restore(); ctx.restore();
       return;
     }
     ctx.scale(st.face, 1);
@@ -2222,8 +2398,7 @@
     if (st.wake > 0) { ctx.fillStyle = "#fff3b0"; ctx.save(); ctx.scale(st.face, 1); drawStar(14 * st.face, -46, 6); ctx.restore(); }
     ctx.restore();
 
-    for (const b of st.berries) { ctx.globalAlpha = 1 - b.age / 1.2; ctx.fillStyle = "#e0245e";
-      ctx.beginPath(); ctx.arc(b.x + b.dx * b.age, b.y - b.age * 20, 3.5, 0, 6.29); ctx.fill(); }
+    ctx.restore();
     ctx.globalAlpha = 1;
   }
 
@@ -2363,9 +2538,7 @@
       if (fam.celeb.t >= fam.celeb.dur) { fam.celeb = null; relocateBigfoot(); }
       return;
     }
-    if (fam.cooldown <= 0 && !["flee", "sneak", "sniff", "retreat"].includes(st.mode)) {
-      for (const f of FAM) if (f.hs !== "inside" && dist(f.x, f.y, st.x, st.y) < FIND_R) { startCelebration(f); break; }
-    }
+    // (#5) Getting close reveals Bigfoot through the visibility system (visStep); no celebration, no teleport.
   }
 
   function drawPerson(f) {
@@ -2710,8 +2883,7 @@
         beamCut(f.x, f.y - 18 * f.h, ang, 190, .38, 1);
         lightCut(f.x, f.y - 10, 34, .9);
       }
-      // Bigfoot faintly visible by moonlight so it's spooky, not frustrating
-      lightCut(st.x, st.y - 8, 58, .42);
+      // (#5) Bigfoot is not lit by moonlight any more; only flashlights, security lights reveal him
       nctx.restore();
     }
     nctx.globalCompositeOperation = "source-over";
@@ -2743,13 +2915,15 @@
         ctx.beginPath(); ctx.ellipse(ex, ey, 2.8, 3.4, 0, 0, 6.29); ctx.ellipse(ex + tabby.face * 8.4, ey, 2.8, 3.4, 0, 0, 6.29); ctx.fill();
         ctx.restore();
       }
-      // Bigfoot's eyes glint in the dark
-      if (st.mode !== "nap") {
+      // Bigfoot's eyes glint in the dark only once he has been spotted
+      if (st.mode !== "nap" && vis.a > .05) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, vis.a * 1.3);
         const ex = st.x + st.face * 9, ey = st.y - 34;
         ctx.fillStyle = "rgba(255,230,90," + .95 * dk + ")";
         ctx.shadowColor = "#ffe45a"; ctx.shadowBlur = 10;
         ctx.beginPath(); ctx.arc(ex, ey, 2.6, 0, 6.29); ctx.arc(ex + st.face * 5.5, ey, 2.6, 0, 6.29); ctx.fill();
         ctx.shadowBlur = 0;
+        ctx.restore();
       }
     }
     ctx.restore();
@@ -2758,15 +2932,7 @@
   function render() {
     ctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
     drawBackground();
-    // footprints
-    for (const f of st.footprints) {
-      const alpha = Math.max(0, .85 * (1 - f.age / 40));
-      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a);
-      ctx.fillStyle = "rgba(255,214,102," + alpha + ")";
-      ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 3.4, 0, 0, 6.29); ctx.fill();
-      ctx.beginPath(); ctx.arc(7.6, -2.2, 1.4, 0, 6.29); ctx.arc(8.3, 0, 1.4, 0, 6.29); ctx.arc(7.6, 2.2, 1.4, 0, 6.29); ctx.fill();
-      ctx.restore();
-    }
+    drawClueRipples();
     flowers.forEach(drawFlower);
     marginTrees.forEach(t => { if ((t.y < -10 || t.y > WH + 10 || t.x < -10 || t.x > WW + 10) && riverDist(t.x, t.y + 2) > 44) drawPine(t); });
     marginFlowers.forEach(f => { if ((f.y < 0 || f.y > WH || f.x < 0 || f.x > WW) && riverDist(f.x, f.y) > 40) drawFlower(f); });
@@ -2787,7 +2953,19 @@
     if (tabby.hs !== "inside") items.push({ y: tabby.y + 2, f: drawTabby });
     items.sort((a, b) => a.y - b.y);
     items.forEach(i => i.f());
-    drawCelebration();
+    // footprints
+    for (const f of st.footprints) {
+      const alpha = Math.max(0, .7 * Math.min(1, (FOOT_LIFE - f.age) / (FOOT_LIFE * .55)));
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a);
+      // soft pressed-mud halo
+      ctx.fillStyle = "rgba(96,66,38," + alpha * .45 + ")";
+      ctx.beginPath(); ctx.ellipse(1, .5, 8.6, 4.8, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(112,76,42," + alpha + ")";
+      ctx.beginPath(); ctx.ellipse(0, 0, 6.2, 3.2, 0, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(7.4, -2.1, 1.3, 0, 6.29); ctx.arc(8.1, 0, 1.3, 0, 6.29); ctx.arc(7.4, 2.1, 1.3, 0, 6.29); ctx.fill();
+      ctx.restore();
+    }
+    drawRadarGlimpse();
     drawNight();
     ctx.restore();
     updateHud();
@@ -2848,7 +3026,7 @@
     try {
       const dt = Math.min((now - last) / 1000, .1); last = now;
       checkSize();
-      step(dt); famStep(dt); tabbyStep(dt); dayStep(dt); render();
+      step(dt); famStep(dt); tabbyStep(dt); dayStep(dt); visStep(dt); render();
     } catch (err) {
       st.errors = (st.errors || 0) + 1;
       if (st.errors <= 3 && window.console) console.error("bigfoot frame error", err);
@@ -2950,7 +3128,7 @@
     drink: () => { setMode("drink", 30); st.drinkDrops = []; },
     sneak: () => { st.cookie = true; st.cookieTimer = 0.01; },
     teleport: (x, y) => { st.x = x; st.y = y; },
-    ff: (secs) => { for (let t = 0; t < secs; t += 1 / 30) { step(1 / 30); famStep(1 / 30); tabbyStep(1 / 30); dayStep(1 / 30); } render(); },
+    ff: (secs) => { for (let t = 0; t < secs; t += 1 / 30) { step(1 / 30); famStep(1 / 30); tabbyStep(1 / 30); dayStep(1 / 30); visStep(1 / 30); } render(); },
     family: () => ({ sel: fam.sel, celeb: fam.celeb ? fam.celeb.who : null, finds: fam.finds, cooldown: +fam.cooldown.toFixed(1), members: FAM.map(f => ({ id: f.id, hs: f.hs, x: Math.round(f.x), y: Math.round(f.y), tx: f.tx === null ? null : Math.round(f.tx), ty: f.ty === null ? null : Math.round(f.ty) })) }),
     send: (id, x, y) => sendFam(famById(id), x, y),
     select: (id) => selectFam(id),
@@ -2961,6 +3139,7 @@
     day: () => ({ t: +day.t.toFixed(1), darkness: +darkness().toFixed(2), lights: day.lights }),
     setDay: (t) => { day.t = t; render(); },
     covers: () => COVERS.map(c => ({ kind: c.kind, x: Math.round(c.x), y: Math.round(c.y), ox: Math.round(c.ox), oy: Math.round(c.oy) })),
+    vis: () => ({ a: +vis.a.toFixed(3), draw: +vis.draw.toFixed(3), shadow: +vis.shadow.toFixed(3), glimpse: +vis.glimpse.toFixed(2), slip: vis.slip, calm: +vis.calm.toFixed(1), seen: vis.seen, by: vis.by, peeking: vis.peeking, spots: vis.spots, hide: +st.hide.toFixed(2), cover: (hidingCover() || {}).kind || null, footprints: st.footprints.length, rustles: trees.filter(t => t.rustle > 0).length + rocks.filter(t => t.rustle > 0).length }),
     sensors: () => SENSORS.map(s => ({ id: s.id, active: s.active, alert: s.alert > 0 })),
   };
 })();
