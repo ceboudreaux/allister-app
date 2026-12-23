@@ -3043,6 +3043,10 @@
   function render() {
     ctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
     drawBackground();
+    // World -> screen transform for everything drawn after the background. drawBackground()
+    // restores its own transform, so without this the scene was drawn unscaled at 1:1 while the
+    // night overlay (and pointer mapping) used ox/oy/scale, shifting night light cutouts.
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
     drawClueRipples();
     drawFloodGround();
     flowers.forEach(drawFlower);
