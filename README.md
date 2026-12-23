@@ -93,7 +93,7 @@ The world is 1000 × 640 units, scaled to fit the screen, with forest filling an
 - **Cave** in the northwest woods.
 - **Five forest groves** (Cave Woods, North Ridge, Creekside Grove, Mossy Pines, Southern Thicket) with open meadows and a few lone trees between them.
 - **Mossy boulders** (four), **hollow logs** (two), and **berry bushes** (two, on the east side), plus mushrooms and wildflowers.
-- **Creek** winding across the lower part of the map, drawn as flowing water with ripples drifting along the current, pebbles, and reeds, crossed by a **rustic wooden footbridge** with side rails.
+- **River** (creek) meandering across the lower part of the map and continuing past both side edges of the screen on every screen size. It is drawn as natural, variable-width water: wider pools and bends, narrower riffles, and slightly irregular shorelines, layered from mossy wet banks to sandy, pebbly shallows to a deeper, darker channel that swings to the outside of the bends. Gentle current streaks drift with the flow, and river stones, reeds, cattails, and shore grass line the banks. It is crossed by a **rustic wooden footbridge** with side rails, set square across the water on stone abutments at each bank.
 - **Four security sensors** close around the house: North (camera icon), East (spotlight icon), South (paw-print icon), and West (bell icon), each with a compass badge.
 - There are **no fireflies**, and there are no speed buttons or distance meter.
 

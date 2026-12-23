@@ -1304,14 +1304,44 @@
   const marginFlowers = [];
   for (let i = 0; i < 120; i++) marginFlowers.push({ x: -900 + sr() * 2800, y: -1400 + sr() * 3440, c: sr() });
 
-  // Creek centerline (quadratic-ish polyline), flowing from top-right? Use a winding band across lower-left to right.
-  const CREEK = [];
-  for (let i = 0; i <= 40; i++) {
-    const u = i / 40;
-    const x = -20 + u * (WW + 40);
-    const y = 520 + Math.sin(u * Math.PI * 2.2 + 0.6) * 38 + u * 20;
-    CREEK.push({ x, y });
+  // River centerline: a natural meander that keeps going far past the 1000x640 world on both sides,
+  // so the water flows off the screen edges on wide laptops and in the margins of any viewport.
+  // Inside the map it follows the original creek line (so the bridge and drinking spots stay aligned),
+  // with a small extra sway for a more organic curve.
+  function riverY(x) {
+    const u = (x + 20) / (WW + 40);
+    const base = 520 + Math.sin(u * Math.PI * 2.2 + 0.6) * 38 + u * 20;
+    const sway = Math.sin(x * 0.0061 + 1.9) * 7 + Math.sin(x * 0.0137 + 0.4) * 3.2;
+    const k = Math.min(1, Math.abs(x - 330) / 160);
+    return base + sway * (0.35 + 0.65 * k);
   }
+  const RIVER_X0 = -2400, RIVER_X1 = 3400, RIVER_STEP = 6;
+  const RIVER = []; // dense samples with tangent, normal, half-widths and curvature
+  for (let x = RIVER_X0; x <= RIVER_X1; x += RIVER_STEP) {
+    const y = riverY(x);
+    const dx = 3, dy = (riverY(x + dx) - riverY(x - dx)) / 2;
+    const tl = Math.hypot(dx, dy), tx = dx / tl, ty = dy / tl;
+    RIVER.push({ x, y, tx, ty, nx: -ty, ny: tx, ang: Math.atan2(ty, tx) });
+  }
+  for (let i = 0; i < RIVER.length; i++) {
+    const a = RIVER[Math.max(0, i - 3)], b = RIVER[Math.min(RIVER.length - 1, i + 3)];
+    RIVER[i].curv = b.ang - a.ang;
+  }
+  const wob = (x, f, ph) => Math.sin(x * f + ph);
+  for (const p of RIVER) {
+    const bend = Math.min(1, Math.abs(p.curv) * 9);
+    const hw = 23 + 7.5 * wob(p.x, 0.0043, 0.7) + 4.2 * wob(p.x, 0.0101, 2.2) + 2.0 * wob(p.x, 0.0233, 4.1) + bend * 4.5;
+    p.hw = hw;
+    // asymmetric banks: wider shallow bar on one side, narrower on the other
+    const asym = 0.24 * wob(p.x, 0.0071, 1.3) + 0.13 * wob(p.x, 0.0187, 3.3);
+    p.wl = hw * (1 + asym);
+    p.wr = hw * (1 - asym);
+    // shoreline irregularities (small bumps and bites)
+    p.el = 2.6 * wob(p.x, 0.052, 0.2) + 1.5 * wob(p.x, 0.113, 1.7) + 0.8 * wob(p.x, 0.21, 0.9);
+    p.er = 2.6 * wob(p.x, 0.047, 2.9) + 1.5 * wob(p.x, 0.127, 0.5) + 0.8 * wob(p.x, 0.19, 2.2);
+  }
+  const CREEK = RIVER.filter(p => p.x >= -20 && p.x <= WW + 20);
+  const riverDist = (x, y) => { let d = 1e9; for (let i = 0; i < RIVER.length; i += 2) d = Math.min(d, dist(x, y, RIVER[i].x, RIVER[i].y)); return d; };
   // Bridge sits where the creek crosses x ~ 330
   (function () {
     let best = CREEK[0];
@@ -1747,60 +1777,136 @@
     grd.addColorStop(0, "#4f8a3c"); grd.addColorStop(1, "rgba(79,138,60,0)");
     ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(HOME.x, HOME.y, YARD_R + 40, 0, 6.29); ctx.fill();
 
-    // creek: flowing water with earthy banks
-    ctx.lineCap = "round"; ctx.lineJoin = "round";
-    const creekPath = () => { ctx.beginPath(); CREEK.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); };
-    // pebble / earth bank
-    ctx.strokeStyle = "#8a6a42"; ctx.lineWidth = 62; creekPath(); ctx.stroke();
-    ctx.strokeStyle = "#a8845a"; ctx.lineWidth = 56; creekPath(); ctx.stroke();
-    // layered water: deep edge -> teal -> lighter middle
-    ctx.strokeStyle = "#155e8a"; ctx.lineWidth = 48; creekPath(); ctx.stroke();
-    ctx.strokeStyle = "#1f86ad"; ctx.lineWidth = 38; creekPath(); ctx.stroke();
-    ctx.strokeStyle = "#35a7bf"; ctx.lineWidth = 24; creekPath(); ctx.stroke();
-    ctx.strokeStyle = "rgba(120,215,220,.55)"; ctx.lineWidth = 10; creekPath(); ctx.stroke();
-    // pebbles along banks
-    for (let i = 1; i < CREEK.length - 1; i += 2) {
-      const p = CREEK[i], q = CREEK[i + 1] || p;
-      const ang = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2;
-      const side = i % 4 === 1 ? 1 : -1;
-      const bx = p.x + Math.cos(ang) * 27 * side, by = p.y + Math.sin(ang) * 27 * side;
-      ctx.fillStyle = i % 3 ? "#b9b1a3" : "#8f887c";
-      ctx.beginPath(); ctx.ellipse(bx, by, 4.5 + (i % 3), 3.2, ang, 0, 6.29); ctx.fill();
+    // river: natural variable-width water built as filled bands (no uniform stroke, no round caps)
+    drawRiver();
+    ctx.restore();
+  }
+
+
+  // Build a closed band polygon between two offsets from the river centerline.
+  // fl/fr give the offset (world units, positive = left of flow direction) for each sample.
+  function riverBand(fl, fr) {
+    ctx.beginPath();
+    for (let i = 0; i < RIVER.length; i++) { const p = RIVER[i], o = fl(p); const X = p.x + p.nx * o, Y = p.y + p.ny * o; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+    for (let i = RIVER.length - 1; i >= 0; i--) { const p = RIVER[i], o = fr(p); ctx.lineTo(p.x + p.nx * o, p.y + p.ny * o); }
+    ctx.closePath();
+  }
+  const riverRand = (() => { let sd = 4242; return () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; }; })();
+  const RIVER_STONES = [], RIVER_REEDS = [];
+  (function () {
+    for (let i = 0; i < 420; i++) {
+      const p = RIVER[Math.floor(riverRand() * RIVER.length)];
+      const side = riverRand() < .5 ? 1 : -1;
+      const w = side > 0 ? p.wl : p.wr;
+      const o = side * (w * (0.86 + riverRand() * 0.42) + (side > 0 ? p.el : p.er));
+      RIVER_STONES.push({ x: p.x + p.nx * o + (riverRand() - .5) * 6, y: p.y + p.ny * o, rx: 2.2 + riverRand() * 4.2, ry: 1.6 + riverRand() * 2.4, a: riverRand() * 3.14, c: riverRand(), inWater: Math.abs(o) < w });
     }
-    // organic wavy ripples & shimmers drifting with the current
-    for (let i = 1; i < CREEK.length - 1; i++) {
-      const p = CREEK[i], q = CREEK[i + 1];
-      const ang = Math.atan2(q.y - p.y, q.x - p.x);
-      const drift = ((st.clock * 10 + i * 37) % 60) - 30;
-      const off = ((i * 13) % 22) - 11;
-      ctx.save(); ctx.translate(p.x + Math.cos(ang) * drift, p.y + Math.sin(ang) * drift); ctx.rotate(ang);
-      ctx.translate(0, off * .6);
-      const shimmer = .35 + .3 * Math.sin(st.clock * 2 + i);
-      ctx.strokeStyle = "rgba(225,250,255," + shimmer + ")"; ctx.lineWidth = 2; ctx.lineCap = "round";
-      ctx.beginPath();
-      const w = 9 + (i % 3) * 4;
-      ctx.moveTo(-w, 0); ctx.quadraticCurveTo(-w / 2, -3.5, 0, 0); ctx.quadraticCurveTo(w / 2, 3.5, w, 0);
-      ctx.stroke();
+    // clusters of reeds / cattails / shore grass tucked into the banks
+    for (let k = 0; k < 80; k++) {
+      const p = RIVER[Math.floor(riverRand() * RIVER.length)];
+      if (Math.abs(p.x - BRIDGE.x) < 48) continue;
+      const side = riverRand() < .5 ? 1 : -1;
+      const w = side > 0 ? p.wl : p.wr;
+      const o = side * (w + 5 + riverRand() * 7);
+      RIVER_REEDS.push({ x: p.x + p.nx * o, y: p.y + p.ny * o, n: 3 + Math.floor(riverRand() * 4), cat: riverRand() < .45, s: .8 + riverRand() * .5, ph: riverRand() * 6.28 });
+    }
+  })();
+  const thalweg = p => Math.max(-1, Math.min(1, -p.curv * 14)) * p.hw * 0.22;
+  function drawRiver() {
+    const L = p => p.wl + p.el, R = p => -(p.wr + p.er);
+    // soft mossy / grassy wet bank
+    ctx.fillStyle = "rgba(46,92,44,.55)"; riverBand(p => L(p) + 13, p => R(p) - 13); ctx.fill();
+    ctx.fillStyle = "rgba(58,96,46,.75)"; riverBand(p => L(p) + 8, p => R(p) - 8); ctx.fill();
+    // damp earth, then sandy / pebbly shallow edge
+    ctx.fillStyle = "#7d6642"; riverBand(p => L(p) + 4.5, p => R(p) - 4.5); ctx.fill();
+    ctx.fillStyle = "#b59a6c"; riverBand(p => L(p) + 1.5, p => R(p) - 1.5); ctx.fill();
+    // water: shallow teal at the edges -> mid blue -> deeper
+    ctx.fillStyle = "#4aa9b8"; riverBand(p => L(p) - 0.5, p => R(p) + 0.5); ctx.fill();
+    ctx.fillStyle = "#2b8fb0"; riverBand(p => L(p) * 0.84, p => R(p) * 0.84); ctx.fill();
+    ctx.fillStyle = "#1f769e"; riverBand(p => L(p) * 0.64, p => R(p) * 0.64); ctx.fill();
+    // deep meandering channel (thalweg) swings toward the outside of each bend
+    ctx.fillStyle = "#175f8a";
+    riverBand(p => thalweg(p) + p.hw * 0.34, p => thalweg(p) - p.hw * 0.34); ctx.fill();
+    ctx.fillStyle = "rgba(16,74,112,.7)";
+    riverBand(p => thalweg(p) + p.hw * 0.17, p => thalweg(p) - p.hw * 0.17); ctx.fill();
+
+    // gentle animated current ribbons that follow the curve, clipped to the water
+    ctx.save();
+    riverBand(p => L(p) - 0.5, p => R(p) + 0.5); ctx.clip();
+    ctx.lineCap = "round";
+    for (let lane = 0; lane < 4; lane++) {
+      const frac = [-0.55, -0.2, 0.18, 0.52][lane];
+      const speed = 14 + lane * 3;
+      const segLen = 150 + lane * 40, gap = 230 + lane * 35;
+      const start = RIVER_X0 + ((st.clock * speed + lane * 97) % gap);
+      for (let sx = start - gap; sx < RIVER_X1; sx += gap) {
+        ctx.beginPath();
+        let on = false;
+        for (const p of RIVER) {
+          if (p.x < sx || p.x > sx + segLen) { on = false; continue; }
+          const o = frac * p.hw + Math.sin(p.x * 0.03 + lane) * 1.5 + thalweg(p) * 0.4;
+          const X = p.x + p.nx * o, Y = p.y + p.ny * o;
+          on ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); on = true;
+        }
+        const fade = .16 + .1 * Math.sin(st.clock * 1.3 + lane * 1.7 + sx * 0.01);
+        ctx.strokeStyle = "rgba(214,246,250," + fade.toFixed(3) + ")"; ctx.lineWidth = lane % 2 ? 1.6 : 2.2;
+        ctx.stroke();
+      }
+    }
+    // small shimmer flecks
+    for (let i = 0; i < RIVER.length; i += 9) {
+      const p = RIVER[i];
+      const tw = .5 + .5 * Math.sin(st.clock * 1.8 + i * .7);
+      if (tw < .55) continue;
+      const o = (((i * 7) % 13) / 13 - .5) * p.hw * 1.2;
+      ctx.fillStyle = "rgba(235,252,255," + ((tw - .55) * .7).toFixed(3) + ")";
+      ctx.beginPath(); ctx.ellipse(p.x + p.nx * o, p.y + p.ny * o, 3.2, 1, p.ang, 0, 6.29); ctx.fill();
+    }
+    ctx.restore();
+
+    // smooth river stones and pebbles scattered along the shallows and banks
+    for (const stn of RIVER_STONES) {
+      ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(stn.x + 1, stn.y + 1.4, stn.rx, stn.ry, stn.a, 0, 6.29); ctx.fill();
+      ctx.fillStyle = stn.c < .3 ? "#8f887c" : stn.c < .6 ? "#b9b1a3" : stn.c < .82 ? "#a39a86" : "#cfc6b4";
+      if (stn.inWater) ctx.globalAlpha = .8;
+      ctx.beginPath(); ctx.ellipse(stn.x, stn.y, stn.rx, stn.ry, stn.a, 0, 6.29); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.ellipse(stn.x - stn.rx * .25, stn.y - stn.ry * .35, stn.rx * .45, stn.ry * .35, stn.a, 0, 6.29); ctx.fill();
+    }
+    // reeds, cattails and shoreline grass
+    for (const r of RIVER_REEDS) {
+      const sway = Math.sin(st.clock * .8 + r.ph) * 1.2;
+      ctx.save(); ctx.translate(r.x, r.y); ctx.scale(r.s, r.s);
+      ctx.strokeStyle = r.cat ? "#5b8f3a" : "#6aa043"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+      for (let k = 0; k < r.n; k++) {
+        const dx = (k - (r.n - 1) / 2) * 3.2, h = 16 + ((k * 5) % 9);
+        ctx.beginPath(); ctx.moveTo(dx, 0); ctx.quadraticCurveTo(dx + 2 + sway, -h * .6, dx + (k % 2 ? 4 : -3) + sway * 1.6, -h); ctx.stroke();
+      }
+      if (r.cat) { ctx.fillStyle = "#6b4226"; ctx.beginPath(); ctx.ellipse(sway, -17, 1.9, 5, .05, 0, 6.29); ctx.fill();
+        ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sway, -22); ctx.lineTo(sway * 1.2, -27); ctx.stroke(); }
       ctx.restore();
     }
-    // reeds along the edges
-    [[120, -1], [520, 1], [700, -1], [930, 1], [250, 1]].forEach(([rx, side]) => {
-      let best = CREEK[0]; for (const p of CREEK) if (Math.abs(p.x - rx) < Math.abs(best.x - rx)) best = p;
-      const by = best.y + side * 26;
-      ctx.strokeStyle = "#4f8a3a"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
-      [-5, 0, 5].forEach((dx, k) => { ctx.beginPath(); ctx.moveTo(rx + dx, by); ctx.quadraticCurveTo(rx + dx + 3, by - 12, rx + dx + (k - 1) * 5, by - 22 - k * 3); ctx.stroke(); });
-      ctx.fillStyle = "#7a4a24"; ctx.beginPath(); ctx.ellipse(rx, by - 20, 2, 5, 0, 0, 6.29); ctx.fill();
+
+    // rustic wooden footbridge with side rails, set square across the river, resting on stone abutments
+    const bp = RIVER.reduce((best, p) => Math.abs(p.x - BRIDGE.x) < Math.abs(best.x - BRIDGE.x) ? p : best, RIVER[0]);
+    const bankTop = bp.wl + 12, bankBot = bp.wr + 12;
+    const half = Math.max(50, (bankTop + bankBot) / 2 + 8);
+    ctx.save(); ctx.translate(BRIDGE.x, BRIDGE.y); ctx.rotate(bp.ang);
+    [-1, 1].forEach(sd => {
+      const c = sd < 0 ? -bankTop : bankBot;
+      ctx.fillStyle = "rgba(0,0,0,.22)"; rr(-25, c - 8 + 2, 50, 16, 3); ctx.fill();
+      ctx.fillStyle = "#8d877b"; rr(-25, c - 8, 50, 16, 3); ctx.fill();
+      ctx.fillStyle = "#a9a295"; rr(-23, c - 7, 46, 5, 2); ctx.fill();
     });
-    // rustic wooden footbridge with side rails
-    ctx.save(); ctx.translate(BRIDGE.x, BRIDGE.y); ctx.rotate(0.08);
-    ctx.fillStyle = "rgba(0,0,0,.28)"; rr(-26, -44, 56, 92, 4); ctx.fill();
-    for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? "#b0743a" : "#9c6230"; rr(-24, -44 + i * 11, 48, 9.5, 2); ctx.fill();
-      ctx.fillStyle = "rgba(60,30,10,.35)"; ctx.fillRect(-24, -35.5 + i * 11, 48, 1.5); }
-    // side rails (two long beams) with posts
+    ctx.fillStyle = "rgba(0,0,0,.28)"; rr(-26, -half + 3, 56, half * 2, 4); ctx.fill();
+    const n = Math.round(half * 2 / 11);
+    for (let i = 0; i < n; i++) { const yy = -half + i * (half * 2 / n);
+      ctx.fillStyle = i % 2 ? "#b0743a" : "#9c6230"; rr(-24, yy, 48, half * 2 / n - 1.5, 2); ctx.fill();
+      ctx.fillStyle = "rgba(60,30,10,.35)"; ctx.fillRect(-24, yy + half * 2 / n - 2.5, 48, 1.5); }
     [-30, 26].forEach(rx => {
-      ctx.fillStyle = "#6e3f1a"; rr(rx, -48, 5, 100, 2); ctx.fill();
-      ctx.fillStyle = "#c08a4c"; rr(rx - 1, -50, 7, 5, 2); ctx.fill();
-      [-46, -14, 18, 48].forEach(py => { ctx.fillStyle = "#7d4a20"; ctx.fillRect(rx - 1.5, py - 4, 8, 8); ctx.fillStyle = "#d39a5a"; ctx.fillRect(rx - 1.5, py - 5, 8, 2.5); });
+      ctx.fillStyle = "#6e3f1a"; rr(rx, -half - 4, 5, half * 2 + 8, 2); ctx.fill();
+      ctx.fillStyle = "#c08a4c"; rr(rx - 1, -half - 6, 7, 5, 2); ctx.fill();
+      for (let py = -half - 2; py <= half + 2; py += 32) { ctx.fillStyle = "#7d4a20"; ctx.fillRect(rx - 1.5, py - 4, 8, 8); ctx.fillStyle = "#d39a5a"; ctx.fillRect(rx - 1.5, py - 5, 8, 2.5); }
     });
     ctx.restore();
   }
@@ -2662,8 +2768,8 @@
       ctx.restore();
     }
     flowers.forEach(drawFlower);
-    marginTrees.forEach(t => { if (t.y < -10 || t.y > WH + 10 || t.x < -10 || t.x > WW + 10) drawPine(t); });
-    marginFlowers.forEach(f => { if (f.y < 0 || f.y > WH || f.x < 0 || f.x > WW) drawFlower(f); });
+    marginTrees.forEach(t => { if ((t.y < -10 || t.y > WH + 10 || t.x < -10 || t.x > WW + 10) && riverDist(t.x, t.y + 2) > 44) drawPine(t); });
+    marginFlowers.forEach(f => { if ((f.y < 0 || f.y > WH || f.x < 0 || f.x > WW) && riverDist(f.x, f.y) > 40) drawFlower(f); });
     shrooms.forEach(drawShroom);
     drawFamTargets();
     // draw trees & characters in depth order
