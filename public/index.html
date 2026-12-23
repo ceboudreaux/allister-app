@@ -1271,8 +1271,6 @@
   for (let i = 0; i < 26; i++) flowers.push({ x: sr() * WW, y: sr() * WH, c: sr() });
   shrooms.push({ x: 760, y: 150 }, { x: 785, y: 165 }, { x: 250, y: 560 }, { x: 270, y: 575 }, { x: 120, y: 420 }, { x: 905, y: 250 });
   rocks.push({ x: 250, y: 150, s: 1 }, { x: 90, y: 170, s: 1.2 }, { x: 600, y: 560, s: .9 }, { x: 760, y: 470, s: 1.1 });
-  const fireflies = [];
-  for (let i = 0; i < 26; i++) fireflies.push({ x: sr() * WW, y: sr() * WH, p: sr() * 6.28, s: .3 + sr() * .5 });
   trees.sort((a, b) => a.y - b.y);
   const marginTrees = [];
   for (let i = 0; i < 700; i++) marginTrees.push({ x: -900 + sr() * 2800, y: -1400 + sr() * 3440, s: 16 + sr() * 18, sh: sr() });
@@ -2354,14 +2352,6 @@
     items.forEach(i => i.f());
     drawCelebration();
     drawNight();
-    // fireflies on top
-    for (const ff of fireflies) {
-      const x = ff.x + Math.sin(st.clock * ff.s + ff.p) * 18, y = ff.y + Math.cos(st.clock * ff.s * .8 + ff.p) * 12;
-      const g = .35 + .65 * Math.abs(Math.sin(st.clock * 1.3 + ff.p));
-      const nb = 1 + darkness() * 1.2;
-      ctx.fillStyle = "rgba(255,240,140," + Math.min(1, g * .25 * nb * nb) + ")"; ctx.beginPath(); ctx.arc(x, y, 7 * (1 + darkness() * .6), 0, 6.29); ctx.fill();
-      ctx.fillStyle = "rgba(255,245,170," + Math.min(1, g * nb) + ")"; ctx.beginPath(); ctx.arc(x, y, 2.4 + darkness() * 1.2, 0, 6.29); ctx.fill();
-    }
     ctx.restore();
     updateHud();
   }
