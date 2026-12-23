@@ -408,6 +408,28 @@
   #bf-dock .bf-fam[aria-pressed="false"] { opacity: .72; }
   #bf-dock .bf-fam.sel { opacity: 1; border-color: #ffd166; background: #fff8e6;
     box-shadow: 0 0 0 3px #ffd166, 0 0 16px #ffe28a; transform: scale(1.08); }
+  #bf-dock .bf-sensor { position: relative; }
+  #bf-dock .bf-sensor svg { width: 62%; height: 62%; transform: translate(-8%, 8%); }
+  .bf-dir { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff8e1; color: #0c4a6e; border: 2px solid #0c4a6e; font: bold 14px/18px system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center; }
+  @media (max-width: 620px) { .bf-dir { width: 19px; height: 19px; font-size: 12px; line-height: 15px; top: -6px; right: -6px; } }
+
+  .bf-spacer { flex: 1 1 auto; }
+  #bf-daynight { width: 50px; height: 50px; border-radius: 50%; background: #1b4226; }
+  #bf-lights[aria-pressed="true"] { background: #5a4a12; border-color: #fde047; }
+  @media (max-width: 620px) { #bf-daynight { width: 44px; height: 44px; } }
+
+  #bf-sky { position: relative; flex: 1 1 auto; min-width: 0; height: 50px; border-radius: 25px; overflow: hidden; cursor: pointer;
+    border: 3px solid #2f5a38; touch-action: manipulation;
+    background: linear-gradient(90deg, #7cc4f5 0%, #4aa8ee 20%, #4aa8ee 38%, #f6a35a 46%, #d9607a 51%, #1b2150 57%, #0b1030 70%, #1b2150 82%, #e58aa6 89%, #f7c27a 93%, #7cc4f5 100%); }
+  .sky-star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 4px #fff; opacity: .9; }
+  #bf-sky-orb { position: absolute; top: 50%; left: 0; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  #bf-sky-orb svg { width: 100%; height: 100%; }
+  #bf-sky-orb .orb-sun { filter: drop-shadow(0 0 6px #fde047) drop-shadow(0 0 12px #fbbf24); }
+  #bf-sky-orb .orb-moon { filter: drop-shadow(0 0 6px #fef9c3) drop-shadow(0 0 12px #c7d2fe); width: 80%; height: 80%; }
+  @media (max-width: 620px) { #bf-sky { height: 44px; } #bf-sky-orb { width: 36px; height: 36px; margin: -18px 0 0 -18px; } }
 </style>
 </head>
 <body>
@@ -465,10 +487,9 @@
 <div id="bigfoot-app" class="hidden" aria-label="Bigfoot tracker">
   <div id="bf-top">
     <button id="bf-home" class="bf-btn" type="button" tabindex="-1" aria-label="Back to levels"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 3 2.5 11.2a1 1 0 0 0 .66 1.75H5v7.05c0 .55.45 1 1 1h4v-6h4v6h4c.55 0 1-.45 1-1v-7.05h1.84a1 1 0 0 0 .66-1.75z"/></svg></button>
-    <div id="bf-prox" aria-hidden="true">
-      <span class="bf-end"><svg viewBox="0 0 32 32"><rect x="7" y="15" width="18" height="12" rx="2" fill="#f5e6c8"/><path d="M4 16 16 5l12 11z" fill="#c2410c"/><rect x="14" y="20" width="4" height="7" fill="#7c2d12"/><rect x="9" y="18" width="3.5" height="3.5" fill="#fde047"/><rect x="19.5" y="18" width="3.5" height="3.5" fill="#fde047"/></svg></span>
-      <div id="bf-track"><div id="bf-marker"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5" ry="4.6"/><circle cx="6.5" cy="9" r="2"/><circle cx="10.5" cy="6.6" r="2"/><circle cx="14.6" cy="7" r="2"/><circle cx="18" cy="10" r="1.8"/></svg></div></div>
-      <span class="bf-end"><svg viewBox="0 0 32 32"><path d="M16 2 8 13h4L5 22h8v7h6v-7h8l-7-9h4z" fill="#2fbf5a" stroke="#0f3d1c" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+    <div id="bf-sky" role="slider" aria-label="Time of day" tabindex="-1">
+      <span class="sky-star" style="left:58%;top:30%"></span><span class="sky-star" style="left:66%;top:62%"></span><span class="sky-star" style="left:74%;top:28%"></span><span class="sky-star" style="left:81%;top:58%"></span><span class="sky-star" style="left:62%;top:48%"></span><span class="sky-star" style="left:77%;top:40%"></span>
+      <div id="bf-sky-orb"><svg class="orb-sun" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#fde047"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg><svg class="orb-moon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#fef9c3" stroke="#e2e8f0" stroke-width="1.2"/></svg></div>
     </div>
     <div id="bf-status" aria-hidden="true">
       <span id="bf-shield-ind"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#22c55e" stroke="#bbf7d0" stroke-width="1.5"/></svg></span>
@@ -478,23 +499,21 @@
   <div id="bf-stage"><canvas id="bf-canvas"></canvas></div>
   <div id="bf-dock">
     <button id="bf-play" class="bf-btn" type="button" tabindex="-1" aria-label="Play or pause" aria-pressed="true"><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M7 4.5v15a1 1 0 0 0 1.5.87l12.5-7.5a1 1 0 0 0 0-1.74L8.5 3.63A1 1 0 0 0 7 4.5z"/></svg></button>
-    <button id="bf-speed-slow" class="bf-btn bf-speed" type="button" tabindex="-1" aria-label="Very slow" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M5 22c0-5 4-8 8-8s7 3 7 7v1H5z" fill="#d9a066"/><circle cx="23" cy="12" r="7" fill="none" stroke="#e8c9a0" stroke-width="4"/><circle cx="23" cy="12" r="2.5" fill="#a8703c"/><path d="M27 19l2 3" stroke="#e8c9a0" stroke-width="1.8" stroke-linecap="round"/><circle cx="28.5" cy="17" r="2.2" fill="#bfe3a0"/><path d="M28.5 15v-2" stroke="#bfe3a0" stroke-width="1.2"/></svg></button>
-    <button id="bf-speed-medium" class="bf-btn bf-speed" type="button" tabindex="-1" aria-label="Medium speed" aria-pressed="false"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5" ry="4.6"/><circle cx="6.5" cy="9" r="2"/><circle cx="10.5" cy="6.6" r="2"/><circle cx="14.6" cy="7" r="2"/><circle cx="18" cy="10" r="1.8"/></svg></button>
-    <button id="bf-speed-fast" class="bf-btn bf-speed" type="button" tabindex="-1" aria-label="Fast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffd166" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
     <span class="sep" aria-hidden="true"></span>
     <button id="bf-ping" class="bf-btn" type="button" tabindex="-1" aria-label="Ping Bigfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5" fill="#ffd166" stroke="none"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9"/><path d="M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15" stroke="#ffd166"/></svg></button>
     <button id="bf-radar" class="bf-btn" type="button" tabindex="-1" aria-label="Radar sweep" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18.5 5.5" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
     <button id="bf-shield" class="bf-btn" type="button" tabindex="-1" aria-label="Home perimeter shield" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#22c55e" stroke="currentColor" stroke-width="1.5"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="bf-lights" class="bf-btn" type="button" tabindex="-1" aria-label="House security lights" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 14 4v14L4 13z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.4" stroke-linejoin="round"/><rect x="14" y="6" width="3" height="10" rx="1" fill="#cbd5e1"/><path d="M19 7h3M19 11h3.5M19 15h3" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button id="bf-cookie" class="bf-btn" type="button" tabindex="-1" aria-label="Cookie decoy trap" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d99a4e" stroke="#8a5520" stroke-width="1.8"/><g fill="#4a2a12"><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="8.5" r="1.4"/><circle cx="14.5" cy="15" r="1.7"/><circle cx="8.5" cy="14.5" r="1.3"/><circle cx="12" cy="12" r="1.2"/></g></svg></button>
     <span class="sep" aria-hidden="true"></span>
-    <button id="bf-s-north" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="North camera" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="7" width="14" height="10" rx="2"/><path d="M17 10.5 22 8v8l-5-2.5z"/><circle cx="10" cy="12" r="2.5" fill="#0c4a6e"/></svg></button>
-    <button id="bf-s-east" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="East motion spotlight" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button>
-    <button id="bf-s-south" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="South footstep sensor" aria-pressed="true"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5" ry="4.6"/><circle cx="6.5" cy="9" r="2"/><circle cx="10.5" cy="6.6" r="2"/><circle cx="14.6" cy="7" r="2"/><circle cx="18" cy="10" r="1.8"/></svg></button>
-    <button id="bf-s-west" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="West alarm bell" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16H6l1.5-2v-4C7.5 7.2 9.5 5 12 5s4.5 2.2 4.5 5v4z"/><path d="M10 18.5c.5 1 1.2 1.5 2 1.5s1.5-.5 2-1.5"/></svg></button>
+    <button id="bf-s-north" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="North camera" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="7" width="14" height="10" rx="2"/><path d="M17 10.5 22 8v8l-5-2.5z"/><circle cx="10" cy="12" r="2.5" fill="#0c4a6e"/></svg><span class="bf-dir" aria-hidden="true">N</span></button>
+    <button id="bf-s-south" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="South footstep sensor" aria-pressed="true"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5" ry="4.6"/><circle cx="6.5" cy="9" r="2"/><circle cx="10.5" cy="6.6" r="2"/><circle cx="14.6" cy="7" r="2"/><circle cx="18" cy="10" r="1.8"/></svg><span class="bf-dir" aria-hidden="true">S</span></button>
+    <button id="bf-s-east" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="East motion spotlight" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg><span class="bf-dir" aria-hidden="true">E</span></button>
+    <button id="bf-s-west" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="West alarm bell" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16H6l1.5-2v-4C7.5 7.2 9.5 5 12 5s4.5 2.2 4.5 5v4z"/><path d="M10 18.5c.5 1 1.2 1.5 2 1.5s1.5-.5 2-1.5"/></svg><span class="bf-dir" aria-hidden="true">W</span></button>
     <span class="sep" aria-hidden="true"></span>
-    <button id="bf-f-mom" class="bf-btn bf-fam" type="button" tabindex="-1" aria-label="Mom" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="27" rx="17" ry="18" fill="#4a2c17"/><rect x="15" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><rect x="42" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><path d="M12 64q2-16 20-16t20 16z" fill="#14b8a6"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-4-2-7-6-4 5-10 3-4 4-9 3z" fill="#4a2c17"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <button id="bf-f-dad" class="bf-btn bf-fam" type="button" tabindex="-1" aria-label="Dad" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 64q2-16 20-16t20 16z" fill="#2563eb"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-6-4-13-3t-13 3z" fill="#3a2110"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/><path d="M25 35q7 6 14 0" fill="none" stroke="#3a2110" stroke-width="1.6" opacity=".55"/></svg></button>
-    <button id="bf-f-kid" class="bf-btn bf-fam" type="button" tabindex="-1" aria-label="Allister" aria-pressed="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 64q2-16 20-16t20 16z" fill="#f97316"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-6-4-13-3t-13 3z" fill="#4a2c17"/><ellipse cx="32" cy="17" rx="17" ry="4" fill="#c8a25a"/><path d="M23 17q1-10 9-10t9 10z" fill="#c8a25a"/><rect x="23" y="14" width="18" height="3" fill="#7c4a1e"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button id="bf-f-mom" class="bf-btn bf-fam" type="button" tabindex="-1" aria-label="Mom" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="27" rx="17" ry="18" fill="#4a2c17"/><rect x="15" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><rect x="42" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><path d="M12 64q2-16 20-16t20 16z" fill="#FACC15"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-4-2-7-6-4 5-10 3-4 4-9 3z" fill="#4a2c17"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button id="bf-f-dad" class="bf-btn bf-fam" type="button" tabindex="-1" aria-label="Dad" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 64q2-16 20-16t20 16z" fill="#3B82F6"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-6-4-13-3t-13 3z" fill="#3a2110"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/><path d="M25 35q7 6 14 0" fill="none" stroke="#3a2110" stroke-width="1.6" opacity=".55"/></svg></button>
+    <button id="bf-f-kid" class="bf-btn bf-fam" type="button" tabindex="-1" aria-label="Allister" aria-pressed="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 64q2-16 20-16t20 16z" fill="#EF4444"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-6-4-13-3t-13 3z" fill="#4a2c17"/><ellipse cx="32" cy="17" rx="17" ry="4" fill="#c8a25a"/><path d="M23 17q1-10 9-10t9 10z" fill="#c8a25a"/><rect x="23" y="14" width="18" height="3" fill="#7c4a1e"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   </div>
 </div>
 <div id="keyboard" class="hidden" aria-hidden="true"></div>
@@ -1175,7 +1194,7 @@
   const LOGS = [{ x: 690, y: 95 }, { x: 190, y: 520 }];
   const COOKIE = { x: 590, y: 405 };
   const SENSORS = [
-    { id: "north", x: 500, y: 205, r: 82, active: true, alert: 0 },
+    { id: "north", x: 500, y: 150, r: 82, active: true, alert: 0 },
     { id: "east", x: 690, y: 340, r: 82, active: true, alert: 0 },
     { id: "south", x: 500, y: 475, r: 82, active: true, alert: 0 },
     { id: "west", x: 310, y: 340, r: 82, active: true, alert: 0 },
@@ -1188,14 +1207,14 @@
     // Outer loop past the cave, the log, the berries and the bridge
     [ {x:150,y:200,act:"look"}, {x:330,y:80}, {x:560,y:70}, {x:700,y:110,act:"nap",spot:"log"},
       {x:880,y:170,act:"snack"}, {x:930,y:340}, {x:880,y:520,act:"snack"}, {x:680,y:585},
-      {x:470,y:590}, {x:330,y:560}, {x:200,y:480,act:"nap",spot:"log"}, {x:80,y:340} ],
+      {x:470,y:590}, {x:300,y:508,act:"drink"}, {x:200,y:480,act:"nap",spot:"log"}, {x:80,y:340} ],
     // Crosses the wooden bridge and wanders the south woods
-    [ {x:250,y:420}, {x:330,y:505,act:"look"}, {x:420,y:575}, {x:640,y:580}, {x:800,y:540},
+    [ {x:250,y:420}, {x:330,y:505,act:"look"}, {x:420,y:575}, {x:640,y:462,act:"drink"}, {x:800,y:540},
       {x:860,y:420}, {x:905,y:250}, {x:760,y:90,act:"nap",spot:"pine"}, {x:480,y:75},
       {x:230,y:110}, {x:95,y:250} ],
     // Visits the cave and naps under the pines
     [ {x:150,y:185,act:"look"}, {x:110,y:330}, {x:140,y:470}, {x:300,y:575,act:"nap",spot:"pine"},
-      {x:560,y:585}, {x:820,y:560}, {x:920,y:400}, {x:840,y:140,act:"snack"}, {x:600,y:80},
+      {x:560,y:460,act:"drink"}, {x:820,y:560}, {x:920,y:400}, {x:840,y:140,act:"snack"}, {x:600,y:80},
       {x:360,y:95,act:"nap",spot:"log"} ],
     // Berry loop on the east side
     [ {x:850,y:175,act:"snack"}, {x:920,y:330}, {x:850,y:490,act:"snack"}, {x:620,y:590},
@@ -1224,14 +1243,27 @@
   let seed = 7717;
   const sr = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const trees = [], flowers = [], shrooms = [], rocks = [];
-  for (let i = 0; i < 150; i++) {
-    const x = sr() * WW, y = sr() * WH;
-    const d = dist(x, y, HOME.x, HOME.y);
-    const edge = x < 70 || x > WW - 70 || y < 60 || y > WH - 50;
-    if (d < YARD_R + 10 && !edge) continue;
-    if (dist(x, y, CAVE.x, CAVE.y) < 80) continue;
-    trees.push({ x, y, s: 16 + sr() * 18, sh: sr() });
+  // Pockets of forest: 5 distinct groves with open meadows and trails between them
+  const GROVES = [
+    { x: 150, y: 120, rx: 150, ry: 105 },  // Cave Woods (NW)
+    { x: 560, y: 50,  rx: 190, ry: 55 },   // North Ridge woods
+    { x: 905, y: 330, rx: 95,  ry: 175 },  // Creekside Grove (E)
+    { x: 150, y: 575, rx: 150, ry: 80 },   // Mossy Pines (SW)
+    { x: 640, y: 610, rx: 190, ry: 55 },   // Southern Thicket
+  ];
+  for (const g of GROVES) {
+    const n = Math.round(g.rx * g.ry / 330);
+    for (let i = 0; i < n; i++) {
+      const a = sr() * Math.PI * 2, rr2 = Math.sqrt(sr());
+      const x = g.x + Math.cos(a) * rr2 * g.rx, y = g.y + Math.sin(a) * rr2 * g.ry;
+      if (dist(x, y, HOME.x, HOME.y) < YARD_R + 10) continue;
+      if (dist(x, y, CAVE.x, CAVE.y) < 72 && y > CAVE.y - 30) continue;
+      if (y > WH - 20 || x < 10 || x > WW - 10) continue;
+      trees.push({ x, y, s: 17 + sr() * 17, sh: sr() });
+    }
   }
+  // a few lone trees along the meadow edges
+  [[420, 150, 20], [760, 250, 18], [300, 330, 17], [250, 250, 16]].forEach(([x, y, sz]) => trees.push({ x, y, s: sz, sh: sr() }));
   for (let i = 0; i < 40; i++) {
     const a = sr() * Math.PI * 2, r = 120 + sr() * 70;
     flowers.push({ x: HOME.x + Math.cos(a) * r * 1.25, y: HOME.y + Math.sin(a) * r * 0.8, c: sr() });
@@ -1296,6 +1328,7 @@
       if (p.act === "nap") { setMode("nap", rnd(14, 22)); st.nextActIn = rnd(26, 40); }
       else if (p.act === "snack") { setMode("snack", rnd(6, 9)); st.nextActIn = rnd(18, 30); }
       else if (p.act === "look") { setMode("look", rnd(4, 6)); st.nextActIn = rnd(16, 26); }
+      else if (p.act === "drink") { setMode("drink", rnd(6, 9)); st.drinkDrops = []; st.nextActIn = rnd(18, 30); }
     } else if (st.nextActIn <= 0 && Math.random() < 0.35) {
       setMode("look", rnd(3, 5)); st.nextActIn = rnd(16, 26);
     }
@@ -1334,8 +1367,15 @@
     st.modeT += dt;
     st.nextActIn -= dt;
 
-    if (st.mode === "nap" || st.mode === "snack" || st.mode === "look" || st.mode === "wave") {
+    if (st.mode === "nap" || st.mode === "snack" || st.mode === "look" || st.mode === "wave" || st.mode === "drink") {
       if (st.mode === "look") st.look = Math.sin(st.modeT * 1.6);
+      if (st.mode === "drink") {
+        st.drinkDrops = st.drinkDrops || [];
+        const scoop = Math.sin(st.modeT * 2.6);
+        if (scoop > 0.9 && Math.random() < dt * 14) st.drinkDrops.push({ x: st.x + st.face * rnd(10, 20), y: st.y + rnd(14, 22), vx: rnd(-14, 14), vy: rnd(-40, -20), age: 0 });
+        st.drinkDrops.forEach(d => { d.age += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 120 * dt; });
+        st.drinkDrops = st.drinkDrops.filter(d => d.age < .7);
+      }
       if (st.mode === "snack" && Math.random() < dt * 1.6) st.berries.push({ x: st.x + st.face * 14, y: st.y - 26, age: 0, dx: rnd(-20, 20) });
       if (st.modeT >= st.modeDur) setMode("walk");
       return;
@@ -1472,23 +1512,78 @@
       ctx.fillStyle = i % 2 ? "rgba(60,130,60,.25)" : "rgba(20,60,30,.3)";
       ctx.beginPath(); ctx.ellipse(gx, gy, 60, 26, 0, 0, 6.29); ctx.fill();
     }
+    // mossy forest floor under each grove + sunlit meadow patches
+    for (const g of GROVES) {
+      const fg = ctx.createRadialGradient(g.x, g.y, g.rx * .2, g.x, g.y, g.rx);
+      fg.addColorStop(0, "rgba(14,52,26,.85)"); fg.addColorStop(.75, "rgba(16,58,28,.55)"); fg.addColorStop(1, "rgba(16,58,28,0)");
+      ctx.save(); ctx.translate(g.x, g.y); ctx.scale(1, g.ry / g.rx); ctx.translate(-g.x, -g.y);
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(g.x, g.y, g.rx, 0, 6.29); ctx.fill(); ctx.restore();
+    }
+    [[420, 260, 120], [740, 330, 110], [330, 420, 90]].forEach(([mx, my, mr]) => {
+      const mg = ctx.createRadialGradient(mx, my, 10, mx, my, mr);
+      mg.addColorStop(0, "rgba(120,170,80,.28)"); mg.addColorStop(1, "rgba(120,170,80,0)");
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.29); ctx.fill();
+    });
     // clearing
     const grd = ctx.createRadialGradient(HOME.x, HOME.y, 40, HOME.x, HOME.y, YARD_R + 40);
     grd.addColorStop(0, "#4f8a3c"); grd.addColorStop(1, "rgba(79,138,60,0)");
     ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(HOME.x, HOME.y, YARD_R + 40, 0, 6.29); ctx.fill();
 
-    // creek
+    // creek: flowing water with earthy banks
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.strokeStyle = "#1b5f8a"; ctx.lineWidth = 50; ctx.beginPath();
-    CREEK.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
-    ctx.strokeStyle = "#2f8fc4"; ctx.lineWidth = 38; ctx.stroke();
-    ctx.strokeStyle = "rgba(190,235,255,.45)"; ctx.lineWidth = 3;
-    ctx.setLineDash([18, 26]); ctx.lineDashOffset = -st.clock * 12; ctx.stroke(); ctx.setLineDash([]);
-    // wooden footbridge
+    const creekPath = () => { ctx.beginPath(); CREEK.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); };
+    // pebble / earth bank
+    ctx.strokeStyle = "#8a6a42"; ctx.lineWidth = 62; creekPath(); ctx.stroke();
+    ctx.strokeStyle = "#a8845a"; ctx.lineWidth = 56; creekPath(); ctx.stroke();
+    // layered water: deep edge -> teal -> lighter middle
+    ctx.strokeStyle = "#155e8a"; ctx.lineWidth = 48; creekPath(); ctx.stroke();
+    ctx.strokeStyle = "#1f86ad"; ctx.lineWidth = 38; creekPath(); ctx.stroke();
+    ctx.strokeStyle = "#35a7bf"; ctx.lineWidth = 24; creekPath(); ctx.stroke();
+    ctx.strokeStyle = "rgba(120,215,220,.55)"; ctx.lineWidth = 10; creekPath(); ctx.stroke();
+    // pebbles along banks
+    for (let i = 1; i < CREEK.length - 1; i += 2) {
+      const p = CREEK[i], q = CREEK[i + 1] || p;
+      const ang = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2;
+      const side = i % 4 === 1 ? 1 : -1;
+      const bx = p.x + Math.cos(ang) * 27 * side, by = p.y + Math.sin(ang) * 27 * side;
+      ctx.fillStyle = i % 3 ? "#b9b1a3" : "#8f887c";
+      ctx.beginPath(); ctx.ellipse(bx, by, 4.5 + (i % 3), 3.2, ang, 0, 6.29); ctx.fill();
+    }
+    // organic wavy ripples & shimmers drifting with the current
+    for (let i = 1; i < CREEK.length - 1; i++) {
+      const p = CREEK[i], q = CREEK[i + 1];
+      const ang = Math.atan2(q.y - p.y, q.x - p.x);
+      const drift = ((st.clock * 10 + i * 37) % 60) - 30;
+      const off = ((i * 13) % 22) - 11;
+      ctx.save(); ctx.translate(p.x + Math.cos(ang) * drift, p.y + Math.sin(ang) * drift); ctx.rotate(ang);
+      ctx.translate(0, off * .6);
+      const shimmer = .35 + .3 * Math.sin(st.clock * 2 + i);
+      ctx.strokeStyle = "rgba(225,250,255," + shimmer + ")"; ctx.lineWidth = 2; ctx.lineCap = "round";
+      ctx.beginPath();
+      const w = 9 + (i % 3) * 4;
+      ctx.moveTo(-w, 0); ctx.quadraticCurveTo(-w / 2, -3.5, 0, 0); ctx.quadraticCurveTo(w / 2, 3.5, w, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // reeds along the edges
+    [[120, -1], [520, 1], [700, -1], [930, 1], [250, 1]].forEach(([rx, side]) => {
+      let best = CREEK[0]; for (const p of CREEK) if (Math.abs(p.x - rx) < Math.abs(best.x - rx)) best = p;
+      const by = best.y + side * 26;
+      ctx.strokeStyle = "#4f8a3a"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+      [-5, 0, 5].forEach((dx, k) => { ctx.beginPath(); ctx.moveTo(rx + dx, by); ctx.quadraticCurveTo(rx + dx + 3, by - 12, rx + dx + (k - 1) * 5, by - 22 - k * 3); ctx.stroke(); });
+      ctx.fillStyle = "#7a4a24"; ctx.beginPath(); ctx.ellipse(rx, by - 20, 2, 5, 0, 0, 6.29); ctx.fill();
+    });
+    // rustic wooden footbridge with side rails
     ctx.save(); ctx.translate(BRIDGE.x, BRIDGE.y); ctx.rotate(0.08);
-    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(-22, -40, 48, 86);
-    for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? "#a86b34" : "#95592a"; ctx.fillRect(-24, -42 + i * 12, 48, 10); }
-    ctx.fillStyle = "#6e3f1a"; ctx.fillRect(-28, -44, 5, 88); ctx.fillRect(23, -44, 5, 88);
+    ctx.fillStyle = "rgba(0,0,0,.28)"; rr(-26, -44, 56, 92, 4); ctx.fill();
+    for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? "#b0743a" : "#9c6230"; rr(-24, -44 + i * 11, 48, 9.5, 2); ctx.fill();
+      ctx.fillStyle = "rgba(60,30,10,.35)"; ctx.fillRect(-24, -35.5 + i * 11, 48, 1.5); }
+    // side rails (two long beams) with posts
+    [-30, 26].forEach(rx => {
+      ctx.fillStyle = "#6e3f1a"; rr(rx, -48, 5, 100, 2); ctx.fill();
+      ctx.fillStyle = "#c08a4c"; rr(rx - 1, -50, 7, 5, 2); ctx.fill();
+      [-46, -14, 18, 48].forEach(py => { ctx.fillStyle = "#7d4a20"; ctx.fillRect(rx - 1.5, py - 4, 8, 8); ctx.fillStyle = "#d39a5a"; ctx.fillRect(rx - 1.5, py - 5, 8, 2.5); });
+    });
     ctx.restore();
   }
 
@@ -1547,20 +1642,60 @@
     ctx.restore();
   }
 
+  // Fenced backyard behind (north of) the house, with a little gate on the east side
+  const YARD_BOX = { x1: HOME.x - 78, x2: HOME.x + 78, y1: HOME.y - 118, y2: HOME.y - 30 };
+  const GATE = { x: HOME.x + 78, y: HOME.y - 74 };
+  function fencePost(x, y) {
+    ctx.fillStyle = "#8a5a2b"; ctx.fillRect(x - 3, y - 16, 6, 18);
+    ctx.fillStyle = "#a8703c"; ctx.beginPath(); ctx.moveTo(x - 3, y - 16); ctx.lineTo(x, y - 20); ctx.lineTo(x + 3, y - 16); ctx.closePath(); ctx.fill();
+  }
+  function drawBackyard() {
+    const b = YARD_BOX;
+    ctx.save();
+    ctx.fillStyle = "#5d9a45"; rr(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1 + 8, 10); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.06)";
+    for (let i = 0; i < 5; i++) ctx.fillRect(b.x1 + 6, b.y1 + 8 + i * 16, b.x2 - b.x1 - 12, 6);
+    // rails
+    ctx.strokeStyle = "#9a6634"; ctx.lineWidth = 3.5;
+    [b.y1 - 11, b.y1 - 4].forEach(yy => { ctx.beginPath(); ctx.moveTo(b.x1, yy); ctx.lineTo(b.x2, yy); ctx.stroke(); });
+    [b.x1, b.x2].forEach(xx => { [ -11, -4 ].forEach(dy => { ctx.beginPath(); ctx.moveTo(xx, b.y1 + dy); ctx.lineTo(xx, b.y2 + dy); ctx.stroke(); }); });
+    // posts along top and sides
+    for (let x = b.x1; x <= b.x2 + 1; x += 26) fencePost(x, b.y1);
+    for (let y = b.y1 + 24; y <= b.y2; y += 24) { fencePost(b.x1, y); if (Math.abs(y - GATE.y) > 16) fencePost(b.x2, y); }
+    fencePost(b.x2, GATE.y - 15); fencePost(b.x2, GATE.y + 15);
+    // little open gate swung outward
+    ctx.save(); ctx.translate(b.x2, GATE.y + 13); ctx.rotate(-0.9);
+    ctx.strokeStyle = "#b5793d"; ctx.lineWidth = 3; ctx.strokeRect(0, -24, 4, 24);
+    ctx.restore();
+    ctx.restore();
+  }
+
   function drawHouse() {
     const hx = HOME.x, hy = HOME.y;
     ctx.save(); ctx.translate(hx, hy);
-    ctx.beginPath(); ctx.ellipse(0, 22, 34, 11, 0, 0, 6.29); ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fill();
-    ctx.fillStyle = "#9A3412"; ctx.fillRect(10, -30, 8, 16);
-    // smoke
+    ctx.beginPath(); ctx.ellipse(0, 24, 40, 11, 0, 0, 6.29); ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fill();
+    // chimney + smoke
+    ctx.fillStyle = "#9A3412"; ctx.fillRect(14, -70, 9, 22);
     for (let i = 0; i < 3; i++) { const p = (st.clock * .35 + i / 3) % 1; ctx.fillStyle = "rgba(230,230,230," + (0.45 * (1 - p)) + ")";
-      ctx.beginPath(); ctx.arc(14 + Math.sin(p * 6 + i) * 5, -34 - p * 34, 4 + p * 6, 0, 6.29); ctx.fill(); }
-    ctx.fillStyle = "#F5E6C8"; rr(-24, -10, 48, 32, 4); ctx.fill();
-    ctx.fillStyle = "#C2410C"; ctx.beginPath(); ctx.moveTo(-31, -8); ctx.lineTo(0, -34); ctx.lineTo(31, -8); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#7C2D12"; rr(-6, 6, 12, 16, 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(18 + Math.sin(p * 6 + i) * 5, -74 - p * 34, 4 + p * 6, 0, 6.29); ctx.fill(); }
+    // walls: two stories
+    ctx.fillStyle = "#F5E6C8"; rr(-30, -34, 60, 58, 4); ctx.fill();
+    ctx.fillStyle = "#e6d2ad"; ctx.fillRect(-30, -6, 60, 3);
+    // pitched roof
+    ctx.fillStyle = "#C2410C"; ctx.beginPath(); ctx.moveTo(-38, -32); ctx.lineTo(0, -66); ctx.lineTo(38, -32); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#9a3412"; ctx.fillRect(-38, -34, 76, 3);
+    // attic window
+    ctx.fillStyle = "rgba(253,224,71,.9)"; ctx.beginPath(); ctx.arc(0, -46, 4.5, 0, 6.29); ctx.fill();
+    // front door
+    ctx.fillStyle = "#7C2D12"; rr(-7, 6, 14, 18, 3); ctx.fill();
+    ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(4, 15, 1.4, 0, 6.29); ctx.fill();
+    // upstairs + downstairs glowing windows
     const glow = .8 + .2 * Math.sin(st.clock * 2);
-    ctx.fillStyle = "rgba(253,224,71," + glow + ")"; ctx.fillRect(-19, -3, 9, 9); ctx.fillRect(10, -3, 9, 9);
-    ctx.fillStyle = "#7C2D12"; ctx.fillRect(-15, -3, 1.5, 9); ctx.fillRect(-19, 1, 9, 1.5); ctx.fillRect(14, -3, 1.5, 9); ctx.fillRect(10, 1, 9, 1.5);
+    ctx.fillStyle = "rgba(253,224,71," + glow + ")";
+    const wins = [[-24, -28], [13, -28], [-24, 0], [13, 0]];
+    wins.forEach(([x, y]) => ctx.fillRect(x, y, 11, 11));
+    ctx.fillStyle = "#7C2D12";
+    wins.forEach(([x, y]) => { ctx.fillRect(x + 5, y, 1.5, 11); ctx.fillRect(x, y + 5, 11, 1.5); });
     ctx.restore();
 
     if (st.shield) {
@@ -1619,6 +1754,11 @@
       [[-5, -3], [-1.8, -5.5], [1.8, -5.5], [5, -3]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1.7, 0, 6.29); ctx.fill(); }); }
     else { ctx.beginPath(); ctx.moveTo(-7, 4); ctx.lineTo(-5.5, 2); ctx.lineTo(-5.5, -2); ctx.quadraticCurveTo(-5.5, -8, 0, -8); ctx.quadraticCurveTo(5.5, -8, 5.5, -2); ctx.lineTo(5.5, 2); ctx.lineTo(7, 4); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.arc(0, 6.5, 2, 0, Math.PI); ctx.fill(); }
+    // compass badge
+    ctx.beginPath(); ctx.arc(14, -13, 9.5, 0, 6.29); ctx.fillStyle = "#fff8e1"; ctx.fill();
+    ctx.strokeStyle = "#0c4a6e"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#0c4a6e"; ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(s.id[0].toUpperCase(), 14, -12.5);
     ctx.restore();
   }
 
@@ -1670,6 +1810,43 @@
       return;
     }
 
+    if (st.mode === "drink") {
+      // crouch at the water's edge and scoop water (creek is below, so face downward)
+      const scoop = Math.sin(st.modeT * 2.6); // -1 down at water, 1 up at mouth
+      ctx.save(); ctx.translate(0, 6); ctx.scale(1.6, 1.6);
+      ctx.beginPath(); ctx.ellipse(0, 10, 15, 5, 0, 0, 6.29); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fill();
+      // legs crouched
+      ctx.fillStyle = "#4A2E1B"; rr(-12, -2, 9, 12, 4); ctx.fill(); rr(3, -2, 9, 12, 4); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-8, 10, 7, 3, 0, 0, 6.29); ctx.fill(); ctx.beginPath(); ctx.ellipse(8, 10, 7, 3, 0, 0, 6.29); ctx.fill();
+      // body leaning forward/down
+      ctx.fillStyle = "#6B4226"; ctx.beginPath(); ctx.ellipse(0, -8, 12, 12, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#825232"; ctx.beginPath(); ctx.ellipse(0, -6, 6.5, 7.5, 0, 0, 6.29); ctx.fill();
+      // head bent down toward water
+      ctx.fillStyle = "#6B4226"; ctx.beginPath(); ctx.arc(0, -19 + (scoop < 0 ? 2 : 0), 8.5, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-5, -24); ctx.lineTo(-1, -30); ctx.lineTo(4, -24); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#9C6B49"; ctx.beginPath(); ctx.ellipse(0, -16.5, 5.5, 4.5, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#FFF7CC"; ctx.beginPath(); ctx.arc(-2.4, -19.5, 1.7, 0, 6.29); ctx.arc(2.4, -19.5, 1.7, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#1E120A"; ctx.beginPath(); ctx.arc(-2.4, -18.9, .9, 0, 6.29); ctx.arc(2.4, -18.9, .9, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "#3A2010"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, -15.5, 2, .2, Math.PI - .2); ctx.stroke();
+      // arms scooping: down to water then up to mouth
+      const handY = 8 - (scoop + 1) * 9;
+      ctx.strokeStyle = "#5E381F"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-8, -10); ctx.lineTo(-4, handY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, -10); ctx.lineTo(4, handY); ctx.stroke();
+      if (scoop < -.2) { ctx.fillStyle = "rgba(150,220,240,.85)"; ctx.beginPath(); ctx.ellipse(0, handY + 1, 5, 2.5, 0, 0, 6.29); ctx.fill(); }
+      ctx.restore();
+      // ripples on the water in front of him
+      for (let k = 0; k < 3; k++) {
+        const p = ((st.clock * .8 + k / 3) % 1);
+        ctx.beginPath(); ctx.ellipse(st.x, st.y + 30, 8 + p * 26, 3 + p * 8, 0, 0, 6.29);
+        ctx.strokeStyle = "rgba(220,248,255," + (1 - p) * .8 + ")"; ctx.lineWidth = 2; ctx.stroke();
+      }
+      for (const d of (st.drinkDrops || [])) { ctx.globalAlpha = 1 - d.age / .7; ctx.fillStyle = "#bfeeff";
+        ctx.beginPath(); ctx.ellipse(d.x, d.y, 2, 3, 0, 0, 6.29); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      return;
+    }
     ctx.scale(st.face, 1);
     const moving = st.mode === "walk" || st.mode === "sneak" || st.mode === "retreat" || st.mode === "flee";
     const sneak = st.mode === "sneak" || st.mode === "sniff";
@@ -1735,9 +1912,9 @@
   /* ================= Family: Mom, Dad, Allister (independently controlled) ================= */
   const HAIR = "#4a2c17", HAIR_DK = "#3a2110", SKIN = "#f6cfa8", SKIN_LINE = "#c9926a";
   const FAM = [
-    { id: "mom", x: 440, y: 405, tx: null, ty: null, face: 1, phase: 0, moving: false, wave: 0, kx: 0, ky: 0, shirt: "#14b8a6", shirt2: "#0f8f82", h: 1.0 },
-    { id: "dad", x: 560, y: 405, tx: null, ty: null, face: 1, phase: 0, moving: false, wave: 0, kx: 0, ky: 0, shirt: "#2563eb", shirt2: "#1d4ed8", h: 1.12 },
-    { id: "kid", x: 500, y: 432, tx: null, ty: null, face: 1, phase: 0, moving: false, wave: 0, kx: 0, ky: 0, shirt: "#f97316", shirt2: "#ea580c", h: 0.74 },
+    { id: "mom", x: 440, y: 405, tx: null, ty: null, face: 1, phase: 0, moving: false, wave: 0, kx: 0, ky: 0, shirt: "#FACC15", shirt2: "#d9a90c", h: 1.0 },
+    { id: "dad", x: 560, y: 405, tx: null, ty: null, face: 1, phase: 0, moving: false, wave: 0, kx: 0, ky: 0, shirt: "#3B82F6", shirt2: "#2563eb", h: 1.12 },
+    { id: "kid", x: 500, y: 432, tx: null, ty: null, face: 1, phase: 0, moving: false, wave: 0, kx: 0, ky: 0, shirt: "#EF4444", shirt2: "#c9302c", h: 0.74 },
   ];
   const fam = { sel: "kid", celeb: null, cooldown: 0, finds: 0 };
   const FAM_SPEED = 62;
@@ -1793,6 +1970,7 @@
         f.x += dx / d * mv; f.y += dy / d * mv;
         f.x = Math.max(18, Math.min(WW - 18, f.x)); f.y = Math.max(30, Math.min(WH - 14, f.y));
         if (Math.abs(dx) > 0.5) f.face = dx < 0 ? -1 : 1;
+        f.hang = Math.atan2(dy, dx);
         f.phase += dt * 7;
         f.moving = true;
         if (f.tx !== null && d <= mv + 0.5) { f.tx = null; f.ty = null; }
@@ -1924,6 +2102,225 @@
     ctx.globalAlpha = 1;
   }
 
+  /* ================= Gray striped tabby cat ================= */
+  const TABBY_DOOR = { x: HOME.x, y: HOME.y + 30 };
+  const TABBY_GATE_OUT = { x: GATE.x + 26, y: GATE.y + 6 };
+  const TABBY_COOLDOWN = 300;
+  const tabby = { inside: true, mode: "inside", x: TABBY_DOOR.x, y: TABBY_DOOR.y, face: 1, phase: 0,
+    nextAllowed: 60, target: null, sniff: 0, scared: 0, tx: 0, ty: 0, outings: 0, lastStart: -1, lastEnd: -1, pauseAt: 0, legT: 0 };
+
+  function startTabbyOuting() {
+    tabby.inside = false; tabby.mode = "exit"; tabby.outings++; tabby.lastStart = st.clock;
+    tabby.x = HOME.x + 40; tabby.y = HOME.y - 70; // inside the backyard, coming out the back door
+    tabby.target = { x: TABBY_GATE_OUT.x, y: TABBY_GATE_OUT.y };
+    tabby.legT = 0;
+  }
+  function tabbyPickSpot() {
+    // drift toward Bigfoot's general area, stopping short of him, with some wander
+    tabby.legs = (tabby.legs || 0) + 1;
+    // head toward Bigfoot, weaving a little; close in after the first leg
+    const a = Math.atan2(st.y - tabby.y, st.x - tabby.x) + rnd(-.45, .45);
+    const r = tabby.legs >= 2 ? rnd(-60, -35) : -rnd(80, 130);
+    const dB = dist(tabby.x, tabby.y, st.x, st.y);
+    const stop = tabby.legs >= 2 ? 40 : 100; // distance from Bigfoot to aim for
+    const travel = Math.max(40, dB - stop);
+    tabby.tx = Math.max(30, Math.min(WW - 30, tabby.x + Math.cos(a) * travel));
+    tabby.ty = Math.max(30, Math.min(WH - 20, tabby.y + Math.sin(a) * travel));
+  }
+  function tabbyMoveTo(x, y, speed, dt) {
+    const d = dist(tabby.x, tabby.y, x, y);
+    if (d < 1) return true;
+    const mv = Math.min(d, speed * dt);
+    tabby.x += (x - tabby.x) / d * mv; tabby.y += (y - tabby.y) / d * mv;
+    if (Math.abs(x - tabby.x) > 1) tabby.face = x < tabby.x ? -1 : 1;
+    tabby.phase += dt * (speed > 100 ? 16 : 9);
+    return d <= mv + 1;
+  }
+  function tabbyStep(dt) {
+    if (st.paused) return;
+    if (tabby.inside) {
+      if (st.clock >= tabby.nextAllowed) startTabbyOuting();
+      return;
+    }
+    const near = dist(tabby.x, tabby.y, st.x, st.y) < 85;
+    if (near && tabby.mode !== "scared" && tabby.mode !== "return") { tabby.mode = "scared"; tabby.scared = 0; return; }
+    if (tabby.mode === "exit") {
+      if (tabbyMoveTo(tabby.target.x, tabby.target.y, 70, dt)) { tabby.mode = "roam"; tabbyPickSpot(); tabby.legT = 0; }
+    } else if (tabby.mode === "roam") {
+      tabby.legT += dt;
+      if (tabbyMoveTo(tabby.tx, tabby.ty, 75, dt) || tabby.legT > 5) { tabby.mode = "sniff"; tabby.sniff = rnd(1.0, 1.8); }
+    } else if (tabby.mode === "sniff") {
+      tabby.sniff -= dt;
+      if (tabby.sniff <= 0) { tabby.mode = "roam"; tabbyPickSpot(); tabby.legT = 0; }
+    } else if (tabby.mode === "scared") {
+      tabby.scared += dt;
+      if (tabby.scared > 1.1) { tabby.mode = "return"; tabby.target = { x: TABBY_GATE_OUT.x, y: TABBY_GATE_OUT.y }; }
+    } else if (tabby.mode === "return") {
+      if (tabbyMoveTo(tabby.target.x, tabby.target.y, 190, dt)) { tabby.mode = "enter"; tabby.target = { x: HOME.x + 40, y: HOME.y - 70 }; }
+    } else if (tabby.mode === "enter") {
+      if (tabbyMoveTo(tabby.target.x, tabby.target.y, 190, dt)) {
+        tabby.inside = true; tabby.mode = "inside"; tabby.lastEnd = st.clock;
+        tabby.nextAllowed = st.clock + TABBY_COOLDOWN; // strict 5-minute minimum between outings
+      }
+    }
+  }
+  function drawTabby() {
+    const scared = tabby.mode === "scared";
+    ctx.save(); ctx.translate(tabby.x, tabby.y);
+    ctx.beginPath(); ctx.ellipse(0, 2, 16, 4.5, 0, 0, 6.29); ctx.fillStyle = "rgba(0,0,0,.32)"; ctx.fill();
+    const jump = scared ? Math.abs(Math.sin(tabby.scared * 12)) * 10 : 0;
+    ctx.translate(0, -jump);
+    ctx.scale(tabby.face * 2.1, 2.1);
+    const trot = Math.sin(tabby.phase);
+    const G = "#9aa0a8", GD = "#5d636c", GL = "#b9bec5";
+    // tail
+    ctx.save(); ctx.translate(-12, -12);
+    const sw = Math.sin(st.clock * (scared ? 3 : 5)) * .25;
+    ctx.strokeStyle = G; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+    ctx.beginPath();
+    if (scared) { ctx.moveTo(0, 0); ctx.quadraticCurveTo(-6, -14, -1, -26); } // puffed, straight up
+    else { ctx.moveTo(0, 0); ctx.quadraticCurveTo(-12, -4 + sw * 10, -10, -18 + sw * 8); }
+    ctx.stroke();
+    ctx.strokeStyle = GD; ctx.lineWidth = scared ? 6 : 4.5;
+    if (scared) { ctx.beginPath(); ctx.moveTo(-3.5, -12); ctx.lineTo(-4.5, -12); ctx.moveTo(-3, -19); ctx.lineTo(-4, -19); ctx.stroke(); }
+    ctx.restore();
+    // legs
+    ctx.strokeStyle = GD; ctx.lineWidth = 3.2;
+    [[-8, trot], [-4, -trot], [5, -trot], [9, trot]].forEach(([lx, t]) => { ctx.beginPath(); ctx.moveTo(lx, -6); ctx.lineTo(lx + t * 3, 1); ctx.stroke(); });
+    // body (arched when scared)
+    ctx.fillStyle = G; ctx.beginPath();
+    if (scared) { ctx.moveTo(-13, -8); ctx.quadraticCurveTo(-2, -28, 11, -9); ctx.quadraticCurveTo(0, -4, -13, -8); }
+    else ctx.ellipse(-1, -11, 14, 7.5, 0, 0, 6.29);
+    ctx.fill();
+    // stripes on body
+    ctx.strokeStyle = GD; ctx.lineWidth = 1.8;
+    [-8, -3, 2, 7].forEach((sx, i) => { ctx.beginPath(); ctx.moveTo(sx, scared ? -20 + Math.abs(sx) * .5 : -18); ctx.lineTo(sx + 1, scared ? -12 : -9); ctx.stroke(); });
+    // head
+    const hx = 13, hy = scared ? -14 : -17;
+    ctx.fillStyle = G; ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(hx - 6, hy - 4); ctx.lineTo(hx - 5, hy - 12); ctx.lineTo(hx - 1, hy - 6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(hx + 2, hy - 6.5); ctx.lineTo(hx + 5.5, hy - 12); ctx.lineTo(hx + 6.5, hy - 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f4a6b8"; ctx.beginPath(); ctx.moveTo(hx - 4.8, hy - 5.5); ctx.lineTo(hx - 4.4, hy - 9.5); ctx.lineTo(hx - 2.4, hy - 6.3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = GD; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(hx - 1, hy - 6.5); ctx.lineTo(hx - 1, hy - 4); ctx.moveTo(hx + 1.5, hy - 6.5); ctx.lineTo(hx + 1.5, hy - 4); ctx.stroke();
+    // eyes
+    ctx.fillStyle = scared ? "#fff" : "#c8e36a";
+    ctx.beginPath(); ctx.arc(hx + 1, hy - 1, scared ? 2.6 : 1.8, 0, 6.29); ctx.arc(hx + 5, hy - 1, scared ? 2.6 : 1.8, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#1b1b1b"; ctx.beginPath(); ctx.arc(hx + 1.2, hy - 1, scared ? 1.1 : .8, 0, 6.29); ctx.arc(hx + 5.2, hy - 1, scared ? 1.1 : .8, 0, 6.29); ctx.fill();
+    // nose + whiskers
+    ctx.fillStyle = "#f4a6b8"; ctx.beginPath(); ctx.moveTo(hx + 2.5, hy + 2); ctx.lineTo(hx + 4.5, hy + 2); ctx.lineTo(hx + 3.5, hy + 3.3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.moveTo(hx + 5, hy + 2.5); ctx.lineTo(hx + 12, hy + 1); ctx.moveTo(hx + 5, hy + 3); ctx.lineTo(hx + 12, hy + 4.5); ctx.stroke();
+    if (tabby.mode === "sniff") { ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.arc(hx + 9, hy + 7 + Math.sin(st.clock * 6) * 1.5, 1.6, 0, 6.29); ctx.fill(); }
+    ctx.restore();
+    if (scared) {
+      // startled "!" and shock lines
+      ctx.save(); ctx.translate(tabby.x + 6, tabby.y - 48 - jump);
+      ctx.fillStyle = "#fff3b0"; ctx.strokeStyle = "#7a4b00"; ctx.lineWidth = 1.5;
+      rr(-3, -14, 6, 18, 3); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 9, 3.2, 0, 6.29); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = "#fff3b0"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+      [[-22, -34, -30, -42], [24, -36, 32, -44], [-28, -22, -38, -24]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(tabby.x + a, tabby.y + b - jump); ctx.lineTo(tabby.x + c, tabby.y + d - jump); ctx.stroke(); });
+      // sweat drop
+      ctx.fillStyle = "#7dd3fc"; ctx.beginPath(); ctx.moveTo(tabby.x - 14, tabby.y - 44 - jump); ctx.quadraticCurveTo(tabby.x - 9, tabby.y - 36 - jump, tabby.x - 14, tabby.y - 34 - jump); ctx.quadraticCurveTo(tabby.x - 19, tabby.y - 36 - jump, tabby.x - 14, tabby.y - 44 - jump); ctx.fill();
+    }
+  }
+
+  /* ================= Day / night cycle, flashlights, security lights ================= */
+  const DAY_LEN = 150; // seconds per full cycle
+  const day = { t: 8, lights: true };
+  const nightCv = document.createElement("canvas");
+  const nctx = nightCv.getContext("2d");
+  function dayStep(dt) { if (!st.paused) day.t = (day.t + dt) % DAY_LEN; }
+  // 0 = full day, 1 = full night; smooth dusk and dawn
+  function darkness() {
+    const u = day.t / DAY_LEN;
+    const smooth = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    if (u < .40) return 0;
+    if (u < .52) return smooth(.40, .52, u);
+    if (u < .86) return 1;
+    if (u < .98) return 1 - smooth(.86, .98, u);
+    return 0;
+  }
+  function duskAmount() { const d = darkness(); return d * (1 - d) * 4; }
+  function toggleDayNight() { day.t = darkness() > .5 ? 8 : DAY_LEN * .68; }
+  function lightCut(x, y, r, strength) {
+    const g = nctx.createRadialGradient(x, y, r * .15, x, y, r);
+    g.addColorStop(0, "rgba(0,0,0," + strength + ")"); g.addColorStop(.65, "rgba(0,0,0," + strength * .8 + ")"); g.addColorStop(1, "rgba(0,0,0,0)");
+    nctx.fillStyle = g; nctx.beginPath(); nctx.arc(x, y, r, 0, 6.29); nctx.fill();
+  }
+  function beamCut(x, y, ang, len, spread, strength) {
+    nctx.save(); nctx.translate(x, y); nctx.rotate(ang);
+    const g = nctx.createRadialGradient(0, 0, 4, 0, 0, len);
+    g.addColorStop(0, "rgba(0,0,0," + strength + ")"); g.addColorStop(.7, "rgba(0,0,0," + strength * .85 + ")"); g.addColorStop(1, "rgba(0,0,0,0)");
+    nctx.fillStyle = g;
+    nctx.beginPath(); nctx.moveTo(0, 0); nctx.arc(0, 0, len, -spread, spread); nctx.closePath(); nctx.fill();
+    nctx.beginPath(); nctx.arc(0, 0, 22, 0, 6.29); nctx.fill();
+    nctx.restore();
+  }
+  function drawNight() {
+    const dk = darkness();
+    const dusk = duskAmount();
+    if (dk <= .01 && dusk <= .01) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (nightCv.width !== canvas.width || nightCv.height !== canvas.height) { nightCv.width = canvas.width; nightCv.height = canvas.height; }
+    nctx.setTransform(1, 0, 0, 1, 0, 0);
+    nctx.clearRect(0, 0, nightCv.width, nightCv.height);
+    nctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // warm dusk tint first
+    if (dusk > .01) { nctx.globalCompositeOperation = "source-over"; nctx.fillStyle = "rgba(255,140,50," + .22 * dusk + ")"; nctx.fillRect(0, 0, cw, ch); }
+    if (dk > .01) {
+      nctx.globalCompositeOperation = "source-over";
+      nctx.fillStyle = "rgba(6,10,34," + .86 * dk + ")"; nctx.fillRect(0, 0, cw, ch);
+      nctx.globalCompositeOperation = "destination-out";
+      nctx.save(); nctx.translate(ox, oy); nctx.scale(scale, scale);
+      // house windows glow softly
+      lightCut(HOME.x, HOME.y - 5, 70, .55);
+      if (day.lights) {
+        lightCut(HOME.x, HOME.y + 10, 210, 1);
+        lightCut(HOME.x, HOME.y - 75, 150, .95); // backyard
+      }
+      // family flashlights
+      for (const f of FAM) {
+        const ang = f.kang !== undefined && (f.kx || f.ky) ? f.kang : (f.hang !== undefined ? f.hang : (f.face < 0 ? Math.PI : 0));
+        beamCut(f.x, f.y - 18 * f.h, ang, 190, .38, 1);
+        lightCut(f.x, f.y - 10, 34, .9);
+      }
+      // Bigfoot faintly visible by moonlight so it's spooky, not frustrating
+      lightCut(st.x, st.y - 8, 58, .42);
+      nctx.restore();
+    }
+    nctx.globalCompositeOperation = "source-over";
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(nightCv, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // warm light tints + glinting eyes on top of the darkness
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
+    if (dk > .01) {
+      if (day.lights) {
+        const g = ctx.createRadialGradient(HOME.x, HOME.y, 20, HOME.x, HOME.y, 210);
+        g.addColorStop(0, "rgba(255,236,170," + .28 * dk + ")"); g.addColorStop(1, "rgba(255,236,170,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(HOME.x, HOME.y, 210, 0, 6.29); ctx.fill();
+      }
+      for (const f of FAM) {
+        const ang = (f.kx || f.ky) && f.kang !== undefined ? f.kang : (f.hang !== undefined ? f.hang : (f.face < 0 ? Math.PI : 0));
+        ctx.save(); ctx.translate(f.x, f.y - 18 * f.h); ctx.rotate(ang);
+        const bg = ctx.createRadialGradient(0, 0, 4, 0, 0, 190);
+        bg.addColorStop(0, "rgba(255,250,210," + .32 * dk + ")"); bg.addColorStop(1, "rgba(255,250,210,0)");
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 190, -.38, .38); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      // Bigfoot's eyes glint in the dark
+      if (st.mode !== "nap") {
+        const ex = st.x + st.face * 9, ey = st.y - 34;
+        ctx.fillStyle = "rgba(255,230,90," + .95 * dk + ")";
+        ctx.shadowColor = "#ffe45a"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(ex, ey, 2.6, 0, 6.29); ctx.arc(ex + st.face * 5.5, ey, 2.6, 0, 6.29); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
     drawBackground();
@@ -1948,18 +2345,22 @@
     // draw trees & characters in depth order
     const items = trees.map(t => ({ y: t.y, f: () => drawPine(t) }));
     SENSORS.forEach(s => items.push({ y: s.y, f: () => drawSensor(s) }));
-    items.push({ y: HOME.y + 20, f: drawHouse });
+    items.push({ y: HOME.y - 80, f: drawBackyard });
+    items.push({ y: HOME.y + 24, f: drawHouse });
     items.push({ y: st.y + 16, f: drawBigfoot });
     FAM.forEach(f => items.push({ y: f.y + 2, f: () => drawPerson(f) }));
+    if (!tabby.inside) items.push({ y: tabby.y + 2, f: drawTabby });
     items.sort((a, b) => a.y - b.y);
     items.forEach(i => i.f());
     drawCelebration();
+    drawNight();
     // fireflies on top
     for (const ff of fireflies) {
       const x = ff.x + Math.sin(st.clock * ff.s + ff.p) * 18, y = ff.y + Math.cos(st.clock * ff.s * .8 + ff.p) * 12;
       const g = .35 + .65 * Math.abs(Math.sin(st.clock * 1.3 + ff.p));
-      ctx.fillStyle = "rgba(255,240,140," + g * .25 + ")"; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.29); ctx.fill();
-      ctx.fillStyle = "rgba(255,245,170," + g + ")"; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.29); ctx.fill();
+      const nb = 1 + darkness() * 1.2;
+      ctx.fillStyle = "rgba(255,240,140," + Math.min(1, g * .25 * nb * nb) + ")"; ctx.beginPath(); ctx.arc(x, y, 7 * (1 + darkness() * .6), 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(255,245,170," + Math.min(1, g * nb) + ")"; ctx.beginPath(); ctx.arc(x, y, 2.4 + darkness() * 1.2, 0, 6.29); ctx.fill();
     }
     ctx.restore();
     updateHud();
@@ -1972,15 +2373,16 @@
   function updateHud() {
     const d = dist(st.x, st.y, HOME.x, HOME.y);
     const close = Math.max(0, Math.min(1, 1 - (d - 110) / 330));
-    marker.style.left = (close * 100) + "%";
     SENSORS.forEach(s => { const el = dots[s.id]; if (!el) return;
       el.classList.toggle("off", !s.active); el.classList.toggle("alert", s.alert > 0 && Math.floor(st.clock * 6) % 2 === 0); });
     shieldInd.classList.toggle("off", !st.shield);
+    { const orb = $("#bf-sky-orb"); if (orb) { const u = day.t / DAY_LEN; orb.style.left = (u * 100) + "%";
+        const night = darkness() > .5; orb.querySelector(".orb-sun").style.display = night ? "none" : ""; orb.querySelector(".orb-moon").style.display = night ? "" : "none"; } }
+      const lb = $("#bf-lights"); if (lb) lb.setAttribute("aria-pressed", String(day.lights));
     FAM.forEach(f => { const b = $("#bf-f-" + f.id); if (b) { b.setAttribute("aria-pressed", String(fam.sel === f.id)); b.classList.toggle("sel", fam.sel === f.id); } });
     const setP = (id, on) => { const b = $(id); if (b) b.setAttribute("aria-pressed", String(on)); };
     setP("#bf-play", !st.paused); setP("#bf-radar", st.radar); setP("#bf-shield", st.shield); setP("#bf-cookie", st.cookie);
     SENSORS.forEach(s => setP("#bf-s-" + s.id, s.active));
-    ["slow", "medium", "fast"].forEach(k => setP("#bf-speed-" + k, st.speed === k));
     $("#bf-play .ic-pause").style.display = st.paused ? "none" : "";
     $("#bf-play .ic-play").style.display = st.paused ? "" : "none";
   }
@@ -1990,7 +2392,7 @@
   function frame(now) {
     if (!st.visible) { st.running = false; return; }
     const dt = Math.min((now - last) / 1000, .1); last = now;
-    step(dt); famStep(dt); render();
+    step(dt); famStep(dt); tabbyStep(dt); dayStep(dt); render();
     raf = requestAnimationFrame(frame);
   }
   function startLoop() { if (st.running) return; st.running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -2008,10 +2410,14 @@
   });
   const on = (id, fn) => { const b = $(id); b.addEventListener("pointerdown", e => e.preventDefault()); b.addEventListener("click", () => { b.blur(); fn(); }); };
   on("#bf-play", () => { st.paused = !st.paused; });
-  ["slow", "medium", "fast"].forEach(k => on("#bf-speed-" + k, () => { st.speed = k; }));
   on("#bf-ping", pingBigfoot);
   on("#bf-radar", () => { st.radar = !st.radar; });
   on("#bf-shield", () => { st.shield = !st.shield; });
+  { const sky = $("#bf-sky");
+    const jump = e => { const r = sky.getBoundingClientRect(); const u = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); day.t = u * DAY_LEN; };
+    sky.addEventListener("pointerdown", e => { e.preventDefault(); jump(e); });
+  }
+  on("#bf-lights", () => { day.lights = !day.lights; });
   on("#bf-cookie", () => { st.cookie = !st.cookie; if (st.cookie) { st.cookieTimer = 4; st.cookieEaten = 0; } });
   SENSORS.forEach(s => on("#bf-s-" + s.id, () => { s.active = !s.active; }));
   FAM.forEach(f => on("#bf-f-" + f.id, () => selectFam(f.id)));
@@ -2065,12 +2471,17 @@
     nap: () => { setMode("nap", 30); },
     snack: () => { setMode("snack", 20); },
     look: () => { setMode("look", 20); },
+    drink: () => { setMode("drink", 30); st.drinkDrops = []; },
     sneak: () => { st.cookie = true; st.cookieTimer = 0.01; },
     teleport: (x, y) => { st.x = x; st.y = y; },
-    ff: (secs) => { for (let t = 0; t < secs; t += 1 / 30) { step(1 / 30); famStep(1 / 30); } render(); },
+    ff: (secs) => { for (let t = 0; t < secs; t += 1 / 30) { step(1 / 30); famStep(1 / 30); tabbyStep(1 / 30); dayStep(1 / 30); } render(); },
     family: () => ({ sel: fam.sel, celeb: fam.celeb ? fam.celeb.who : null, finds: fam.finds, cooldown: +fam.cooldown.toFixed(1), members: FAM.map(f => ({ id: f.id, x: Math.round(f.x), y: Math.round(f.y), tx: f.tx === null ? null : Math.round(f.tx), ty: f.ty === null ? null : Math.round(f.ty) })) }),
     send: (id, x, y) => sendFam(famById(id), x, y),
     select: (id) => selectFam(id),
+    triggerTabby: () => { if (tabby.inside) startTabbyOuting(); },
+    tabby: () => ({ inside: tabby.inside, mode: tabby.mode, x: Math.round(tabby.x), y: Math.round(tabby.y), clock: Math.round(st.clock), nextAllowed: Math.round(tabby.nextAllowed), outings: tabby.outings, lastStart: Math.round(tabby.lastStart), lastEnd: Math.round(tabby.lastEnd) }),
+    day: () => ({ t: +day.t.toFixed(1), darkness: +darkness().toFixed(2), lights: day.lights }),
+    setDay: (t) => { day.t = t; render(); },
     sensors: () => SENSORS.map(s => ({ id: s.id, active: s.active, alert: s.alert > 0 })),
   };
 })();
