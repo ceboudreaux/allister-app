@@ -343,7 +343,7 @@
     #card.picker button#go, #card.picker button#go-typing, #card.picker button#go-bigfoot {
       width: clamp(96px, 38vw, 150px); height: clamp(96px, 38vw, 150px); }
   }
-  #bigfoot-app { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+  #bigfoot-app { position: fixed; top: 0; left: 0; right: 0; bottom: 0; inset: 0; height: 100vh; height: 100dvh; z-index: 20; display: flex; flex-direction: column;
     background: #0d2414; }
   body.bigfoot-on #settings-btn, body.bigfoot-on #settings-panel, body.bigfoot-on #home-btn,
   body.bigfoot-on #keyboard, body.bigfoot-on #hands { display: none !important; }
@@ -375,8 +375,8 @@
   .bf-sdot { width: 13px; height: 13px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px #38bdf8; transition: background .2s; }
   .bf-sdot.off { background: #33503c; box-shadow: none; }
   .bf-sdot.alert { background: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; }
-  #bf-stage { flex: 1 1 auto; min-height: 0; position: relative; }
-  #bf-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  #bf-stage { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+  #bf-canvas { position: absolute; top: 0; left: 0; right: 0; bottom: 0; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   #bf-dock { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
     gap: 6px; padding: 6px 6px max(6px, env(safe-area-inset-bottom)); background: #10301a; }
   #bf-dock .bf-btn { width: 56px; height: 56px; }
@@ -534,9 +534,9 @@
     <button id="bf-s-east" data-tip="East sensor" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="East motion spotlight" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg><span class="bf-dir" aria-hidden="true">E</span></button>
     <button id="bf-s-west" data-tip="West sensor" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="West alarm bell" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16H6l1.5-2v-4C7.5 7.2 9.5 5 12 5s4.5 2.2 4.5 5v4z"/><path d="M10 18.5c.5 1 1.2 1.5 2 1.5s1.5-.5 2-1.5"/></svg><span class="bf-dir" aria-hidden="true">W</span></button>
     <span class="sep" aria-hidden="true"></span>
-    <button id="bf-f-mom" data-tip="Mom — come outside" class="bf-btn bf-fam" type="button" tabindex="-1" aria-label="Mom" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="27" rx="17" ry="18" fill="#4a2c17"/><rect x="15" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><rect x="42" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><path d="M12 64q2-16 20-16t20 16z" fill="#FACC15"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-4-2-7-6-4 5-10 3-4 4-9 3z" fill="#4a2c17"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <button id="bf-f-dad" data-tip="Dad — come outside" class="bf-btn bf-fam" type="button" tabindex="-1" aria-label="Dad" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 64q2-16 20-16t20 16z" fill="#3B82F6"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-6-4-13-3t-13 3z" fill="#3a2110"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/><path d="M25 35q7 6 14 0" fill="none" stroke="#3a2110" stroke-width="1.6" opacity=".55"/></svg></button>
-    <button id="bf-f-kid" data-tip="Allister — come outside" class="bf-btn bf-fam" type="button" tabindex="-1" aria-label="Allister" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 64q2-16 20-16t20 16z" fill="#EF4444"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-6-4-13-3t-13 3z" fill="#4a2c17"/><ellipse cx="32" cy="17" rx="17" ry="4" fill="#c8a25a"/><path d="M23 17q1-10 9-10t9 10z" fill="#c8a25a"/><rect x="23" y="14" width="18" height="3" fill="#7c4a1e"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button id="bf-f-mom" data-tip="Mom — come outside" class="bf-btn bf-fam inside" type="button" tabindex="-1" aria-label="Mom" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="27" rx="17" ry="18" fill="#4a2c17"/><rect x="15" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><rect x="42" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><path d="M12 64q2-16 20-16t20 16z" fill="#FACC15"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-4-2-7-6-4 5-10 3-4 4-9 3z" fill="#4a2c17"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button id="bf-f-dad" data-tip="Dad — come outside" class="bf-btn bf-fam inside" type="button" tabindex="-1" aria-label="Dad" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 64q2-16 20-16t20 16z" fill="#3B82F6"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-6-4-13-3t-13 3z" fill="#3a2110"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/><path d="M25 35q7 6 14 0" fill="none" stroke="#3a2110" stroke-width="1.6" opacity=".55"/></svg></button>
+    <button id="bf-f-kid" data-tip="Allister — come outside" class="bf-btn bf-fam inside" type="button" tabindex="-1" aria-label="Allister" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 64q2-16 20-16t20 16z" fill="#EF4444"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-6-4-13-3t-13 3z" fill="#4a2c17"/><ellipse cx="32" cy="17" rx="17" ry="4" fill="#c8a25a"/><path d="M23 17q1-10 9-10t9 10z" fill="#c8a25a"/><rect x="23" y="14" width="18" height="3" fill="#7c4a1e"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button id="bf-f-tabby" data-tip="Tabby cat — come outside" class="bf-btn bf-fam inside" type="button" tabindex="-1" aria-label="Tabby cat" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M46 50q14 2 12-12q-1-6-6-5" fill="none" stroke="#8b919a" stroke-width="5" stroke-linecap="round"/><ellipse cx="31" cy="47" rx="17" ry="14" fill="#9aa0a8"/><path d="M22 36l2 8M30 35l1 8M38 36l-1 8" stroke="#5d636c" stroke-width="2.4" stroke-linecap="round"/><path d="M13 22 12 6l13 9zM51 22 52 6 39 15z" fill="#9aa0a8" stroke="#5d636c" stroke-width="1.5" stroke-linejoin="round"/><path d="M15.5 18.5 15 10l7.5 5.5zM48.5 18.5 49 10l-7.5 5.5z" fill="#f4a6b8"/><circle cx="32" cy="31" r="19" fill="#9aa0a8"/><path d="M27 13.5l1.5 6M32 12.5V19M37 13.5l-1.5 6" stroke="#5d636c" stroke-width="2.2" stroke-linecap="round"/><path d="M14.5 31h6M14 37l6-2M49.5 31h-6M50 37l-6-2" stroke="#5d636c" stroke-width="2" stroke-linecap="round"/><ellipse cx="25" cy="30" rx="4" ry="5" fill="#c8e36a"/><ellipse cx="39" cy="30" rx="4" ry="5" fill="#c8e36a"/><ellipse cx="25.3" cy="30" rx="1.6" ry="4" fill="#1b1b1b"/><ellipse cx="38.7" cy="30" rx="1.6" ry="4" fill="#1b1b1b"/><path d="M29.5 37.5h5l-2.5 3z" fill="#f4a6b8"/><path d="M32 40.5q-2 3-4.5 1M32 40.5q2 3 4.5 1" fill="none" stroke="#3b3f45" stroke-width="1.4" stroke-linecap="round"/><path d="M8 38 20 40M8 44l12-2M56 38 44 40M56 44l-12-2" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></button>
   </div>
 </div>
@@ -632,7 +632,8 @@
   // Keep focus off the settings controls so Space/Enter never re-trigger them.
   [settingsBtn, kbToggle, celToggle].forEach(b => {
     b.addEventListener("mousedown", e => e.preventDefault());
-    b.addEventListener("pointerdown", e => e.preventDefault());
+    // No preventDefault on pointerdown: on iPad/iPhone Safari it suppresses the click, so taps did nothing.
+    b.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") e.preventDefault(); });
   });
   settingsBtn.addEventListener("click", () => {
     setPanelOpen(settingsPanel.classList.contains("hidden"));
@@ -1172,7 +1173,8 @@
 
   [homeBtn, goTyping, tReplay, tNext, $("#go"), $("#again")].forEach(b => {
     b.addEventListener("mousedown", e => e.preventDefault());
-    b.addEventListener("pointerdown", e => e.preventDefault());
+    // No preventDefault on pointerdown: on iPad/iPhone Safari it suppresses the click, so taps did nothing.
+    b.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") e.preventDefault(); });
   });
   goTyping.addEventListener("click", () => { goTyping.blur(); enterTyping(); });
   homeBtn.addEventListener("click", () => { homeBtn.blur(); goHome(); });
@@ -1671,9 +1673,33 @@
     scale = ch / cw > 1.15 ? cw / WW : Math.min(cw / WW, ch / WH);
     ox = (cw - WW * scale) / 2; oy = (ch - WH * scale) / 2;
   }
-  window.addEventListener("resize", () => { if (st.visible) resize(); });
+  // Re-fit whenever the stage size changes (rotation, Safari toolbars showing/hiding, late layout).
+  function checkSize() {
+    if (!st.visible) return;
+    const r = stage.getBoundingClientRect();
+    if (Math.abs(r.width - cw) > .5 || Math.abs(r.height - ch) > .5 || r.width < 2 || r.height < 2) resize();
+  }
+  function onViewportChange() { if (!st.visible) return; resize(); setTimeout(checkSize, 250); }
+  window.addEventListener("resize", onViewportChange);
+  window.addEventListener("orientationchange", onViewportChange);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", onViewportChange);
+  if (typeof ResizeObserver === "function") { try { new ResizeObserver(() => checkSize()).observe(stage); } catch (e) {} }
 
-  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  // Rounded-rect path that also works on Safari / iPadOS older than 16.4 (no ctx.roundRect).
+  const hasRoundRect = typeof ctx.roundRect === "function";
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    if (hasRoundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    if (w < 0) { x += w; w = -w; }
+    if (h < 0) { y += h; h = -h; }
+    r = Math.max(0, Math.min(typeof r === "number" ? r : 0, w / 2, h / 2));
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
 
   function drawPine(t) {
     const s = t.s;
@@ -2712,8 +2738,16 @@
   let last = 0, raf = 0;
   function frame(now) {
     if (!st.visible) { st.running = false; return; }
-    const dt = Math.min((now - last) / 1000, .1); last = now;
-    step(dt); famStep(dt); tabbyStep(dt); dayStep(dt); render();
+    // Never let one unexpected error silently kill the animation loop.
+    try {
+      const dt = Math.min((now - last) / 1000, .1); last = now;
+      checkSize();
+      step(dt); famStep(dt); tabbyStep(dt); dayStep(dt); render();
+    } catch (err) {
+      st.errors = (st.errors || 0) + 1;
+      if (st.errors <= 3 && window.console) console.error("bigfoot frame error", err);
+      try { updateHud(); } catch (e2) {}
+    }
     raf = requestAnimationFrame(frame);
   }
   function startLoop() { if (st.running) return; st.running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -2738,7 +2772,7 @@
     }
     sendFam(m, wx, wy);
   });
-  const on = (id, fn) => { const b = $(id); b.addEventListener("pointerdown", e => e.preventDefault()); b.addEventListener("click", () => { b.blur(); fn(); }); };
+  const on = (id, fn) => { const b = $(id); b.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") e.preventDefault(); }); b.addEventListener("click", () => { b.blur(); fn(); }); };
   on("#bf-play", () => { st.paused = !st.paused; });
   on("#bf-ping", pingBigfoot);
   on("#bf-radar", () => { st.radar = !st.radar; });
@@ -2779,7 +2813,10 @@
     bfApp.classList.remove("hidden");
     document.body.classList.add("bigfoot-on");
     st.visible = true;
-    resize(); startLoop();
+    resize(); try { render(); } catch (e) {}
+    startLoop();
+    // Safari may report a 0-size stage on the first layout pass; re-check shortly after.
+    setTimeout(checkSize, 60); setTimeout(checkSize, 400);
     if (pushHash !== false) setHash("#bigfoot");
   }
   function leaveBigfoot() {
