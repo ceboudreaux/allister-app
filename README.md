@@ -83,7 +83,7 @@ Teaches touch typing with both hands, one lesson at a time. The QWERTY keyboard 
 
 ## 3. Bigfoot Tracker
 
-An icon-only forest map where Bigfoot wanders, hides, and sneaks, while the family and their home-security gadgets try to find him. Finding Bigfoot is the main challenge: he is concealed by default and a sighting has to be earned slowly by exploring, following clues, and watching with flashlights or sensors. Everything is drawn on one canvas.
+An icon-only forest map where Bigfoot wanders, hides, and sneaks, while the family and their home-security gadgets try to find him. Finding Bigfoot is the main challenge: he is concealed by default and a sighting has to be earned slowly by exploring, following clues, and watching with flashlights or the motion floodlights. Everything is drawn on one canvas.
 
 ### Map and landmarks
 
@@ -94,7 +94,7 @@ The world is 1000 × 640 units, scaled to fit the screen, with forest filling an
 - **Five forest groves** (Cave Woods, North Ridge, Creekside Grove, Mossy Pines, Southern Thicket) with open meadows and a few lone trees between them.
 - **Mossy boulders** (four), **hollow logs** (two), and **berry bushes** (two, on the east side), plus mushrooms and wildflowers.
 - **River** (creek) meandering across the lower part of the map and continuing past both side edges of the screen on every screen size. It is drawn as natural, variable-width water: wider pools and bends, narrower riffles, and slightly irregular shorelines, layered from mossy wet banks to sandy, pebbly shallows to a deeper, darker channel that swings to the outside of the bends. Gentle current streaks drift with the flow, and river stones, reeds, cattails, and shore grass line the banks. It is crossed by a **rustic wooden footbridge** with side rails, set square across the water on stone abutments at each bank.
-- **Four security sensors** close around the house: North (camera icon), East (spotlight icon), South (paw-print icon), and West (bell icon), each with a compass badge.
+- **Four motion-activated floodlights** mounted on the house, one on each side: North (aimed up into the backyard and north woods), East (aimed right into the east woods), South (aimed down toward the bridge and river), and West (aimed left toward the west woods and cave). Each is a small twin-head lamp with a motion-sensor eye and a compass badge (N, E, S, W). See "Motion floodlights" below.
 - There are **no fireflies**, and there are no speed buttons or distance meter.
 
 ### Controls and hover captions
@@ -107,7 +107,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 | --- | --- | --- |
 | House icon (left) | Home | Back to the start picker. |
 | Time-of-Day Sky Meter | Time of day (click to change) | Shows the sun or moon moving left to right across the sky as the day passes. Click or tap anywhere on it to jump to that time of day. |
-| Status indicators (right) | none | Display only: a shield icon (dimmed when the house shield is off) and four sensor dots N, E, S, W (dimmed when off, blinking red while that sensor is alerting). |
+| Status indicators (right) | none | Display only: a shield icon (dimmed when the house shield is off) and four floodlight dots N, E, S, W (blue when armed, dimmed when off, glowing warm amber while that floodlight is triggered; pulsing when Bigfoot set it off). |
 
 **Bottom dock**
 
@@ -119,14 +119,14 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 | Shield | Toggle house shield | Turns the dashed green shield ring around the house on or off (on by default). |
 | Lights | House security lights | Turns the house security lights on or off (on by default); they light up the house and backyard at night. |
 | Cookie | Plant cookie trap | Plants a cookie on a plate just southeast of the house, or removes it. |
-| N / S / E / W | North sensor / South sensor / East sensor / West sensor | Turns that sensor on or off (all on by default). |
+| N / S / E / W | North motion floodlight / South motion floodlight / East motion floodlight / West motion floodlight | Arms or disarms that motion-activated floodlight (all armed by default). The button shows a floodlight icon with its compass badge, and lights up warm amber while that floodlight is on. |
 | Mom, Dad, Allister, Tabby cat | e.g. "Mom — come outside", "Mom — select", "Mom — go inside", "Mom — come back outside" | Family buttons; see below. They start dimmed because everyone starts inside the house. |
 
 **Tapping the map**
 
 - **Bigfoot:** same as Ping (only works as a tap on him while he is visible; tapping the spot where a hidden Bigfoot is only makes his cover rustle).
 - **A family member or the tabby:** selects them.
-- **A sensor on the map:** toggles it.
+- **A floodlight fixture on the house:** arms or disarms it.
 - **The planted cookie:** removes it.
 - **The house:** sends the selected family member (or tabby) back inside if they are outside; otherwise it toggles the house shield.
 - **Anywhere else:** walks the selected family member (or a player-controlled tabby) there.
@@ -149,7 +149,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 
 - **Pace:** Bigfoot always walks slowly (15 world units per second). He leaves subtle muddy footprints that fade over about 18 seconds, so kids can follow his trail.
 - **Concealed by default:** Bigfoot is invisible (fully transparent) unless something reveals him, and there is no ring around him. The only exception is a very faint, fleeting shadow silhouette that can appear now and then while he walks across open ground in daylight. At night he is not lit by moonlight and his eyes do not glint unless he has been spotted.
-- **What reveals him:** a family member or the tabby nearby in daylight; at night, a family flashlight beam, standing very close to him, or the house security lights (when he is near the lit house); an active N/S/E/W sensor while he is inside its circle (with a calm, soft glow instead of flashing); and briefly, the radar sweep. He fades in and out smoothly.
+- **What reveals him:** a family member or the tabby nearby in daylight; at night, a family flashlight beam, standing very close to him, or the house security lights (when he is near the lit house); a lit motion floodlight while he is standing in its beam; and briefly, the radar sweep. He fades in and out smoothly.
 - **Clues:** muddy footprints; the tree, boulder, log, berry bush, or cave he is hiding behind sways gently every few seconds; concentric ripples spread on the river while he drinks, even if he is concealed; berries he drops while snacking stay faintly visible; and a cookie draws him out of cover toward the yard, where someone watching nearby can catch a sighting.
 - **Routes:** He follows closed loops of waypoints and chooses among **4 routes**: an outer loop past the cave, log, berries, and bridge; a loop that crosses the wooden bridge and wanders the south woods; a loop that visits the cave and naps under the pines; and a berry loop on the east side. Each time he completes a loop there is a 70% chance he switches to a different one. If he can't get closer to a waypoint for 6 seconds, he moves on to the next one.
 - **Stops along the way:** At waypoints marked for it (once enough time has passed since the last activity), he:
@@ -160,10 +160,21 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 - **Waking up:** A napping Bigfoot is hidden like the rest of the time (no Z z z showing). If he is spotted while napping, he can be seen asleep; tapping a visible Bigfoot or pressing Ping makes him slip away into cover.
 - **Starts and stops on his own:** While roaming, every 4–9 seconds he pauses. If cover is within 120 units he walks to it first, then pauses for 2.5–5.5 seconds; otherwise he pauses where he is for 2–5 seconds, glancing around.
 - **Hiding and sneaking with cover:** He prefers to travel from cover to cover, hopping between trees, boulders, hollow logs, berry bushes, and the cave on the way to his next waypoint (trees are favored slightly). While pausing, looking around, or walking near cover, he crouches and tucks behind it so it partly hides him.
-- **Avoiding security and people:** He steers around active N/S/E/W sensor zones (sensor radius plus 14 units), the house shield when it is on (plus 12 units), and **stationary** Mom, Dad, or Allister who are outside (within 86 units). He won't choose cover inside those zones. The tabby is not avoided this way.
-- **Cookie trap:** About 4 seconds of walking after a cookie is planted, Bigfoot sneaks toward it at 1.4× his walking speed, crouched. He approaches from the side least guarded by active sensors or stationary family members, and ignores the house shield while sneaking.
-  - **Caught:** While sneaking or sniffing, if he is inside an active sensor's circle, or the shield is on and he is within the shield plus 40 units, the sensor flashes red rings (or the shield flashes red and the active sensors alert), and he flees back to where he started the sneak at 3.2× speed.
+- **Avoiding security and people:** He is softly cautious around the detection fans of armed motion floodlights (a gentle nudge, so his routes, the river, and the cookie still bring him through them and the lights get to catch him), the house shield when it is on (plus 12 units), and **stationary** Mom, Dad, or Allister who are outside (within 86 units). He won't choose cover inside those zones. The tabby is not avoided this way.
+- **Cookie trap:** About 4 seconds of walking after a cookie is planted, Bigfoot sneaks toward it at 1.4× his walking speed, crouched. He approaches from the side least guarded by armed floodlights or stationary family members, and ignores the house shield while sneaking.
+  - **Caught:** While sneaking or sniffing, if the shield is on and he is within the shield plus 40 units, the shield flashes red and he flees back to where he started the sneak at 3.2× speed. Motion floodlights do not scare him off; if he sneaks through an armed floodlight's fan, it snaps on and lights him up instead.
   - **Not caught:** He sniffs the cookie for 2.2 seconds, then the cookie disappears and the cookie button turns off. He retreats to where he started the sneak at 1.6× speed and resumes his route.
+
+### Motion floodlights (N / S / E / W)
+
+The four N/S/E/W sensors are motion-activated floodlights mounted on the house (#7). Each one watches an outward fan in its own direction and reacts when something moves into it.
+
+- **Disarmed (off):** the fixture sits dark on the house, with no detection fan. Tap its dock button, or the fixture on the house, to arm or disarm it.
+- **Armed (standby):** the fixture shows a small green sensor eye, and a subtle dashed, translucent detection fan spreads outward from that side of the house.
+- **Triggered by Bigfoot:** when Bigfoot moves into an armed fan, the floodlight snaps on and throws a wide, warm beam of light outward from the house. The lamp head glows with short light rays, a warm amber halo pulses around the fixture, and the matching dock button and top-right status dot light up amber. Bigfoot in the beam is smoothly revealed, in daylight and at night. At night and dusk the beam cuts through the darkness. He is not scared off by the light, so kids get to watch him caught in it.
+- **Triggered by the family:** if Mom, Dad, Allister, or the tabby walks through an armed fan, the floodlight also turns on with a slightly softer warm-white beam, so kids can test the motion lights by walking outside.
+- **Hold and cooldown:** the light stays on while there is motion in its fan, then holds for about 5.5 seconds after the motion stops or leaves, and dims smoothly back to standby.
+- The separate **Lights** button still controls the steady house security lights, and the **Shield** button still controls the shield ring.
 
 ### Day/night cycle and lighting
 
@@ -173,6 +184,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 - **Lights at night:**
   - The house windows glow softly.
   - If the security lights are on, they light the area around the house and the backyard.
+  - A triggered motion floodlight cuts a bright, warm beam through the darkness in its direction.
   - Mom, Dad, and Allister shine a flashlight beam in the direction they are walking or facing while outside.
   - The tabby's eyes glow green.
   - Bigfoot stays hidden in the dark unless a flashlight, the house security lights, or another reveal shows him; once spotted at night, his eyes glint yellow (not while napping).

@@ -453,6 +453,14 @@
     #bf-top [data-tip]:hover::after, #bf-dock [data-tip]:hover::after { opacity: 1; visibility: visible; }
   }
   #bf-top, #bf-dock { overflow: visible; }
+
+  /* (#7) motion floodlights: triggered = warm amber */
+  .bf-sdot.trig { background: #fde68a; box-shadow: 0 0 9px #fbbf24; }
+  .bf-sdot.trigbf { background: #fbbf24; box-shadow: 0 0 12px #f59e0b, 0 0 4px #fde68a; animation: bf-floodpulse .7s ease-in-out infinite alternate; }
+  @keyframes bf-floodpulse { from { transform: scale(1); } to { transform: scale(1.35); } }
+  #bf-dock .bf-sensor.trig { background: #7a4b08 !important; border-color: #fbbf24 !important; color: #fff7d6 !important; opacity: 1 !important;
+    box-shadow: 0 0 0 3px rgba(251,191,36,.75), 0 0 16px #f59e0b; }
+  #bf-dock .bf-sensor.trig .bf-dir { border-color: #b45309; background: #fde68a; color: #b45309; }
 </style>
 </head>
 <body>
@@ -529,10 +537,10 @@
     <button id="bf-lights" data-tip="House security lights" class="bf-btn" type="button" tabindex="-1" aria-label="House security lights" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 14 4v14L4 13z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.4" stroke-linejoin="round"/><rect x="14" y="6" width="3" height="10" rx="1" fill="#cbd5e1"/><path d="M19 7h3M19 11h3.5M19 15h3" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button id="bf-cookie" data-tip="Plant cookie trap" class="bf-btn" type="button" tabindex="-1" aria-label="Cookie decoy trap" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d99a4e" stroke="#8a5520" stroke-width="1.8"/><g fill="#4a2a12"><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="8.5" r="1.4"/><circle cx="14.5" cy="15" r="1.7"/><circle cx="8.5" cy="14.5" r="1.3"/><circle cx="12" cy="12" r="1.2"/></g></svg></button>
     <span class="sep" aria-hidden="true"></span>
-    <button id="bf-s-north" data-tip="North sensor" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="North camera" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="7" width="14" height="10" rx="2"/><path d="M17 10.5 22 8v8l-5-2.5z"/><circle cx="10" cy="12" r="2.5" fill="#0c4a6e"/></svg><span class="bf-dir" aria-hidden="true">N</span></button>
-    <button id="bf-s-south" data-tip="South sensor" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="South footstep sensor" aria-pressed="true"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5" ry="4.6"/><circle cx="6.5" cy="9" r="2"/><circle cx="10.5" cy="6.6" r="2"/><circle cx="14.6" cy="7" r="2"/><circle cx="18" cy="10" r="1.8"/></svg><span class="bf-dir" aria-hidden="true">S</span></button>
-    <button id="bf-s-east" data-tip="East sensor" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="East motion spotlight" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg><span class="bf-dir" aria-hidden="true">E</span></button>
-    <button id="bf-s-west" data-tip="West sensor" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="West alarm bell" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16H6l1.5-2v-4C7.5 7.2 9.5 5 12 5s4.5 2.2 4.5 5v4z"/><path d="M10 18.5c.5 1 1.2 1.5 2 1.5s1.5-.5 2-1.5"/></svg><span class="bf-dir" aria-hidden="true">W</span></button>
+    <button id="bf-s-north" data-tip="North motion floodlight" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="North motion-activated floodlight" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4" stroke="#a1a1aa" stroke-width="2.2" stroke-linecap="round"/><rect x="6.5" y="6" width="8" height="12" rx="2" fill="#71717a" stroke="#e4e4e7" stroke-width="1.3"/><rect x="13.5" y="7" width="2.6" height="10" rx="1" fill="#fef9c3"/><path d="M18.5 7.5 22 5.5M19 12h3.5M18.5 16.5 22 18.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="20.3" r="1.6" fill="#34d399"/></svg><span class="bf-dir" aria-hidden="true">N</span></button>
+    <button id="bf-s-south" data-tip="South motion floodlight" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="South motion-activated floodlight" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4" stroke="#a1a1aa" stroke-width="2.2" stroke-linecap="round"/><rect x="6.5" y="6" width="8" height="12" rx="2" fill="#71717a" stroke="#e4e4e7" stroke-width="1.3"/><rect x="13.5" y="7" width="2.6" height="10" rx="1" fill="#fef9c3"/><path d="M18.5 7.5 22 5.5M19 12h3.5M18.5 16.5 22 18.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="20.3" r="1.6" fill="#34d399"/></svg><span class="bf-dir" aria-hidden="true">S</span></button>
+    <button id="bf-s-east" data-tip="East motion floodlight" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="East motion-activated floodlight" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4" stroke="#a1a1aa" stroke-width="2.2" stroke-linecap="round"/><rect x="6.5" y="6" width="8" height="12" rx="2" fill="#71717a" stroke="#e4e4e7" stroke-width="1.3"/><rect x="13.5" y="7" width="2.6" height="10" rx="1" fill="#fef9c3"/><path d="M18.5 7.5 22 5.5M19 12h3.5M18.5 16.5 22 18.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="20.3" r="1.6" fill="#34d399"/></svg><span class="bf-dir" aria-hidden="true">E</span></button>
+    <button id="bf-s-west" data-tip="West motion floodlight" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="West motion-activated floodlight" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4" stroke="#a1a1aa" stroke-width="2.2" stroke-linecap="round"/><rect x="6.5" y="6" width="8" height="12" rx="2" fill="#71717a" stroke="#e4e4e7" stroke-width="1.3"/><rect x="13.5" y="7" width="2.6" height="10" rx="1" fill="#fef9c3"/><path d="M18.5 7.5 22 5.5M19 12h3.5M18.5 16.5 22 18.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="20.3" r="1.6" fill="#34d399"/></svg><span class="bf-dir" aria-hidden="true">W</span></button>
     <span class="sep" aria-hidden="true"></span>
     <button id="bf-f-mom" data-tip="Mom — come outside" class="bf-btn bf-fam inside" type="button" tabindex="-1" aria-label="Mom" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="27" rx="17" ry="18" fill="#4a2c17"/><rect x="15" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><rect x="42" y="27" width="7" height="22" rx="3.5" fill="#4a2c17"/><path d="M12 64q2-16 20-16t20 16z" fill="#FACC15"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-4-2-7-6-4 5-10 3-4 4-9 3z" fill="#4a2c17"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button id="bf-f-dad" data-tip="Dad — come outside" class="bf-btn bf-fam inside" type="button" tabindex="-1" aria-label="Dad" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 64q2-16 20-16t20 16z" fill="#3B82F6"/><circle cx="32" cy="28" r="13" fill="#f6cfa8"/><path d="M19 27a13 13 0 0 1 26 0q-6-4-13-3t-13 3z" fill="#3a2110"/><circle cx="27.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="36.5" cy="29" r="1.9" fill="#2a1a10"/><circle cx="24" cy="33" r="2" fill="#f07878" opacity=".45"/><circle cx="40" cy="33" r="2" fill="#f07878" opacity=".45"/><path d="M28 34q4 4 8 0" fill="none" stroke="#8a3b2a" stroke-width="1.8" stroke-linecap="round"/><path d="M25 35q7 6 14 0" fill="none" stroke="#3a2110" stroke-width="1.6" opacity=".55"/></svg></button>
@@ -1219,12 +1227,33 @@
   const BRIDGE = { x: 330, y: 505 };
   const LOGS = [{ x: 690, y: 95 }, { x: 190, y: 520 }];
   const COOKIE = { x: 590, y: 405 };
+  /* (#7) The four N/S/E/W sensors are now motion-activated floodlights mounted on the
+     house, each aimed outward in its cardinal direction.
+     mx,my = fixture position on the house wall; ang = outward aim; x,y = centre of the
+     motion-detection fan (kept for avoidance); len/spread = fan reach and half-angle. */
+  const FLOOD_LEN = 190, FLOOD_SPREAD = 0.62, FLOOD_HOLD = 5.6;
   const SENSORS = [
-    { id: "north", x: 500, y: 172, r: 56, active: true, alert: 0 },
-    { id: "east", x: 654, y: 318, r: 56, active: true, alert: 0 },
-    { id: "south", x: 500, y: 452, r: 56, active: true, alert: 0 },
-    { id: "west", x: 346, y: 318, r: 56, active: true, alert: 0 },
+    { id: "north", mx: HOME.x, my: HOME.y - 60, ang: -Math.PI / 2, active: true, alert: 0 },
+    { id: "east", mx: HOME.x + 33, my: HOME.y - 8, ang: 0, active: true, alert: 0 },
+    { id: "south", mx: HOME.x + 19, my: HOME.y + 25, ang: Math.PI / 2, active: true, alert: 0 },
+    { id: "west", mx: HOME.x - 33, my: HOME.y - 8, ang: Math.PI, active: true, alert: 0 },
   ];
+  SENSORS.forEach(f => {
+    f.len = FLOOD_LEN; f.spread = FLOOD_SPREAD;
+    const c = 26 + (f.len - 26) * 0.55;
+    f.x = f.mx + Math.cos(f.ang) * c; f.y = f.my + Math.sin(f.ang) * c;
+    f.r = (f.len - 26) * 0.5;
+    f.lit = 0; f.hold = 0; f.byBF = false; f.bfIn = false; f.trig = 0;
+  });
+  // is (x,y) inside this floodlight's outward motion fan?
+  function inFloodFan(f, x, y, pad) {
+    pad = pad || 0;
+    const dx = x - f.mx, dy = y - f.my, d = Math.hypot(dx, dy);
+    if (d < 24 + pad) return true;
+    if (d > f.len + pad) return false;
+    const da = Math.atan2(Math.sin(Math.atan2(dy, dx) - f.ang), Math.cos(Math.atan2(dy, dx) - f.ang));
+    return Math.abs(da) < f.spread + pad / Math.max(40, d);
+  }
   const SHIELD_R = 122;
   const YARD_R = 185;
 
@@ -1410,7 +1439,8 @@
   const SENSOR_BUF = 14, SHIELD_BUF = 12, PERSON_R = 86;
   function avoidZones(opts) {
     const z = [];
-    for (const sn of SENSORS) if (sn.active) z.push({ id: "s" + sn.id, x: sn.x, y: sn.y, r: sn.r + SENSOR_BUF });
+    // (#7) Bigfoot is cautious around armed floodlight fans, but only softly, so routes, the river and the cookie still bring him through
+    for (const sn of SENSORS) if (sn.active) z.push({ id: "s" + sn.id, x: sn.x, y: sn.y, r: sn.r * .62, soft: true });
     if (st.shield && !opts.noShield) z.push({ id: "shield", x: HOME.x, y: HOME.y, r: SHIELD_R + SHIELD_BUF });
     if (!opts.noPeople) for (const f of FAM) if (f.hs === "outside" && !f.moving && !(fam.celeb && fam.celeb.who === f.id)) z.push({ id: "p" + f.id, x: f.x, y: f.y, r: PERSON_R });
     return z;
@@ -1442,7 +1472,7 @@
         const tan = prox * (d < z.r ? 1.6 : 1.15);
         vx += tx * tan; vy += ty * tan;
       }
-      const rep = d < z.r ? 1.8 : prox * prox * 0.9;
+      const rep = (d < z.r ? 1.8 : prox * prox * 0.9) * (z.soft ? .45 : 1);
       vx += nx * rep; vy += ny * rep;
     }
     // keep away from map edges smoothly
@@ -1528,7 +1558,6 @@
     if (st.wave > 0) st.wave -= dt;
     if (st.wake > 0) st.wake -= dt;
     if (st.alertFlash > 0) st.alertFlash -= dt;
-    SENSORS.forEach(s => { if (s.alert > 0) s.alert -= dt; });
     st.footprints.forEach(f => f.age += dt);
     st.footprints = st.footprints.filter(f => f.age < FOOT_LIFE);
     st.berries.forEach(b => b.age += dt);
@@ -1681,14 +1710,41 @@
     }
   }
 
+  /* ================= (#7) Motion-activated house floodlights ================= */
+  function floodStep(dt) {
+    const movers = [];
+    for (const f of FAM) if (f.hs !== "inside") movers.push(f);
+    if (tabby.hs !== "inside") movers.push(tabby);
+    const bfMoving = isMovingMode();
+    for (const f of SENSORS) {
+      if (f.trig > 0) f.trig -= dt;
+      if (!f.active) { f.hold = 0; f.bfIn = false; f.byBF = false; f.lit += (0 - f.lit) * Math.min(1, dt * 3); if (f.lit < .01) f.lit = 0; continue; }
+      if (st.paused) continue;
+      const bfIn = inFloodFan(f, st.x, st.y + 4);
+      let trigBF = false, trigFam = false;
+      if (bfIn && (bfMoving || !f.bfIn)) trigBF = true;   // Bigfoot moving inside (or just stepping in)
+      f.bfIn = bfIn;
+      for (const m of movers) {
+        const inside = inFloodFan(f, m.x, m.y);
+        if (inside && (m.moving || !m["fl_" + f.id])) trigFam = true;
+        m["fl_" + f.id] = inside;
+      }
+      if (trigBF) { f.hold = FLOOD_HOLD; f.byBF = true; if (f.lit < .5) f.trig = 1.2; }
+      else if (trigFam) { f.hold = FLOOD_HOLD; if (f.lit < .5 && !f.byBF) f.trig = .8; }
+      else if (f.hold > 0) f.hold = Math.max(0, f.hold - dt);
+      const want = f.hold > 0 ? (f.byBF ? 1 : .78) : 0;
+      // snap on quickly, dim back to standby smoothly
+      const rate = want > f.lit ? 9 : (f.hold > 0 ? 4 : 1.3);
+      f.lit += (want - f.lit) * Math.min(1, dt * rate);
+      if (f.hold <= 0 && f.lit < .02) { f.lit = 0; f.byBF = false; }
+      f.alert = f.lit > .3 && f.byBF ? 1 : 0;
+    }
+  }
+
   function checkDetect() {
-    let hit = null;
-    for (const s of SENSORS) if (s.active && dist(st.x, st.y, s.x, s.y) < s.r) { hit = s; break; }
     const shieldHit = st.shield && dist(st.x, st.y, HOME.x, HOME.y) < SHIELD_R + 40;
-    if (hit || shieldHit) {
-      if (hit) hit.alert = 2.2;
-      if (shieldHit) st.alertFlash = 2.2;
-      if (!hit && shieldHit) SENSORS.forEach(s => { if (s.active) s.alert = 1.2; });
+    if (shieldHit) {
+      st.alertFlash = 2.2;
       setMode("flee");
       return true;
     }
@@ -2058,45 +2114,87 @@
     }
   }
 
-  function drawSensor(s) {
-    const sx = s.x, sy = s.y;
-    if (s.active) {
-      ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, 6.29);
-      ctx.fillStyle = "rgba(56,189,248,.10)"; ctx.fill();
-      ctx.strokeStyle = "rgba(56,189,248,.45)"; ctx.lineWidth = 2; ctx.stroke();
-    }
-    if (s.alert > 0) {
-      for (let k = 0; k < 3; k++) {
-        const p = ((st.clock * .9 + k / 3) % 1);
-        ctx.beginPath(); ctx.arc(sx, sy, 16 + p * 70, 0, 6.29);
-        ctx.strokeStyle = "rgba(255,70,70," + (1 - p) * Math.min(1, s.alert) + ")"; ctx.lineWidth = 4; ctx.stroke();
+  // (#7) ground layer: standby detection fans + triggered warm light pools (drawn under characters)
+  function drawFloodGround() {
+    for (const f of SENSORS) {
+      ctx.save(); ctx.translate(f.mx, f.my); ctx.rotate(f.ang);
+      if (f.active && f.lit < .5) {
+        const a = 1 - f.lit * 2;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, f.len, -f.spread, f.spread); ctx.closePath();
+        ctx.fillStyle = "rgba(94,234,212," + .055 * a + ")"; ctx.fill();
+        ctx.setLineDash([9, 7]); ctx.lineDashOffset = -st.clock * 6;
+        ctx.strokeStyle = "rgba(94,234,212," + .5 * a + ")"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.setLineDash([]);
+        // soft range arcs inside the fan
+        ctx.strokeStyle = "rgba(94,234,212," + .2 * a + ")"; ctx.lineWidth = 1.2;
+        [f.len * .45, f.len * .72].forEach(r => { ctx.beginPath(); ctx.arc(0, 0, r, -f.spread * .9, f.spread * .9); ctx.stroke(); });
       }
+      if (f.lit > .01) {
+        const L = f.len * 1.04, sp = f.spread + .06;
+        const warm = f.byBF;
+        const g = ctx.createRadialGradient(0, 0, 8, 0, 0, L);
+        g.addColorStop(0, "rgba(255,250,220," + (warm ? .62 : .46) * f.lit + ")");
+        g.addColorStop(.45, "rgba(255,224,130," + (warm ? .42 : .3) * f.lit + ")");
+        g.addColorStop(1, "rgba(255,200,90,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, L, -sp, sp); ctx.closePath(); ctx.fill();
+        // bright core streak down the middle of the beam
+        const c = ctx.createRadialGradient(0, 0, 4, 0, 0, L * .9);
+        c.addColorStop(0, "rgba(255,255,240," + (warm ? .5 : .34) * f.lit + ")"); c.addColorStop(1, "rgba(255,245,200,0)");
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, L * .9, -sp * .42, sp * .42); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
     }
-    ctx.save(); ctx.translate(sx, sy);
-    ctx.beginPath(); ctx.arc(0, 0, 15, 0, 6.29);
-    ctx.fillStyle = s.alert > 0 ? "#dc2626" : s.active ? "#0284C7" : "#334155"; ctx.fill();
-    ctx.strokeStyle = s.active ? "#BAE6FD" : "#64748B"; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.fillStyle = s.active ? "#fff" : "#94A3B8"; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2;
-    if (s.id === "north") { rr(-7, -4.5, 14, 9, 2); ctx.fill(); ctx.fillRect(-3, -7, 5, 3); ctx.fillStyle = "#0284C7"; ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, 6.29); ctx.fill(); }
-    else if (s.id === "east") { ctx.beginPath(); ctx.arc(0, 0, 4, 0, 6.29); ctx.fill();
-      for (let a = 0; a < 6; a++) { const g = a * Math.PI / 3; ctx.beginPath(); ctx.moveTo(Math.cos(g) * 6, Math.sin(g) * 6); ctx.lineTo(Math.cos(g) * 9, Math.sin(g) * 9); ctx.stroke(); } }
-    else if (s.id === "south") { ctx.beginPath(); ctx.ellipse(0, 2.5, 4.4, 3.6, 0, 0, 6.29); ctx.fill();
-      [[-5, -3], [-1.8, -5.5], [1.8, -5.5], [5, -3]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1.7, 0, 6.29); ctx.fill(); }); }
-    else { ctx.beginPath(); ctx.moveTo(-7, 4); ctx.lineTo(-5.5, 2); ctx.lineTo(-5.5, -2); ctx.quadraticCurveTo(-5.5, -8, 0, -8); ctx.quadraticCurveTo(5.5, -8, 5.5, -2); ctx.lineTo(5.5, 2); ctx.lineTo(7, 4); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.arc(0, 6.5, 2, 0, Math.PI); ctx.fill(); }
-    // compass badge
-    ctx.beginPath(); ctx.arc(14, -13, 9.5, 0, 6.29); ctx.fillStyle = "#fff8e1"; ctx.fill();
-    ctx.strokeStyle = "#0c4a6e"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#0c4a6e"; ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(s.id[0].toUpperCase(), 14, -12.5);
+  }
+  // (#7) fixture mounted on the house wall, aimed outward
+  function drawFloodFixture(f) {
+    const on = f.lit > .12;
+    ctx.save(); ctx.translate(f.mx, f.my); ctx.rotate(f.ang);
+    // mounting arm back to the wall
+    ctx.fillStyle = "#3f3f46"; ctx.fillRect(-11, -2, 8, 4);
+    // lamp housing (two heads look like a twin floodlight)
+    ctx.fillStyle = on ? "#52525b" : "#3f3f46"; ctx.strokeStyle = "#18181b"; ctx.lineWidth = 1.4;
+    rr(-5, -9.5, 11, 19, 2.5); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#27272a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(6, 0); ctx.stroke();
+    // lens faces outward (+x)
+    [-4.8, 4.8].forEach(yy => {
+      ctx.beginPath(); ctx.ellipse(6.2, yy, 2.2, 3.9, 0, 0, 6.29);
+      ctx.fillStyle = on ? "#fffbe6" : f.active ? "#d4d4d8" : "#52525b"; ctx.fill();
+      if (on) { ctx.shadowColor = "#fff3b0"; ctx.shadowBlur = 14 * f.lit; ctx.fill(); ctx.shadowBlur = 0; }
+    });
+    if (on) {
+      // short light rays leaving the lamp head
+      ctx.strokeStyle = "rgba(255,246,190," + .9 * f.lit + ")"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+      [[-0.5, 10], [0, 13], [0.5, 10]].forEach(([a, l]) => { ctx.beginPath(); ctx.moveTo(9 + Math.cos(a) * 2, Math.sin(a) * 7); ctx.lineTo(9 + Math.cos(a) * l, Math.sin(a) * (l + 4)); ctx.stroke(); });
+    }
+    // motion-sensor eye under the lamp
+    ctx.beginPath(); ctx.arc(-1, 12.5, 2.6, 0, 6.29);
+    ctx.fillStyle = !f.active ? "#3f3f46" : on && f.byBF ? "#f59e0b" : on ? "#fde68a" : "#34d399"; ctx.fill();
+    if (f.active && !on) { ctx.shadowColor = "#34d399"; ctx.shadowBlur = 5; ctx.fill(); ctx.shadowBlur = 0; }
+    ctx.restore();
+    // pulsing warm amber halo when Bigfoot trips it
+    if (on && f.byBF) {
+      const p = .5 + .5 * Math.sin(st.clock * 7);
+      ctx.save(); ctx.translate(f.mx, f.my);
+      ctx.beginPath(); ctx.arc(0, 0, 15 + p * 6, 0, 6.29);
+      ctx.strokeStyle = "rgba(251,191,36," + (.45 + .45 * p) * f.lit + ")"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+    }
+    // compass badge (kept upright)
+    // badge sits on the outer corner of the fixture, clear of the house walls and the other badges
+    const bo = { north: [-17, -9], east: [9, -17], south: [17, 9], west: [-9, -17] }[f.id];
+    const bx = f.mx + bo[0], by = f.my + bo[1];
+    ctx.save();
+    ctx.beginPath(); ctx.arc(bx, by, 8.5, 0, 6.29); ctx.fillStyle = on && f.byBF ? "#fde68a" : "#fff8e1"; ctx.fill();
+    ctx.strokeStyle = on ? "#b45309" : "#0c4a6e"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = on ? "#b45309" : "#0c4a6e"; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(f.id[0].toUpperCase(), bx, by + .5);
     ctx.restore();
   }
-
 
   /* ================= (#5) Concealment & slow discovery =================
      Bigfoot is hidden by default. He is revealed only when someone finds him:
      a family member (or the tabby) close by in daylight, a flashlight beam or the house
-     security lights at night, or an active N/S/E/W sensor. The radar gives only a brief
+     security lights at night, or a motion floodlight beam he has tripped. The radar gives only a brief
      fading glimpse. Otherwise the clues are muddy footprints, rustling cover and river ripples. */
   const vis = { a: 0, draw: 0, shadow: 0, shadowOnly: false, glimpse: 0, slip: 0, calm: 0, seen: false, by: "", peeking: false, peekT: 0, rustleIn: 3, prevRadar: 0, ripples: [], spots: 0 };
   const SIGHT_R = 140, SIGHT_R_COVER = 118, NIGHT_NEAR_R = 58, FOOT_LIFE = 18;
@@ -2162,7 +2260,8 @@
         if (lit || d < NIGHT_NEAR_R) { const k = dk; if (k > target) { target = k; by = f.id; } }
       }
     }
-    for (const sn of SENSORS) if (sn.active && dist(st.x, st.y, sn.x, sn.y) < sn.r + 4) { if (target < .95) { target = .95; by = "sensor-" + sn.id; } }
+    // (#7) a lit floodlight reveals Bigfoot standing in its beam
+    for (const sn of SENSORS) if (sn.active && sn.lit > .15 && inFloodFan(sn, st.x, st.y + 4, 6)) { const k = .97 * Math.min(1, sn.lit * 1.4); if (k > target) { target = k; by = "flood-" + sn.id; } }
     if (day.lights && dk > .15 && dist(st.x, st.y, HOME.x, HOME.y) < 170) { const k = dk * .95; if (k > target) { target = k; by = "house-lights"; } }
     // radar: brief soft glimpse when the sweep line crosses a moving Bigfoot inside radar range
     if (st.radar) {
@@ -2181,7 +2280,7 @@
     vis.seen = seen; vis.by = by;
     if (vis.calm > 0) vis.calm -= dt;
     // spotted by someone nearby: pause and peek curiously for a moment
-    if (seen && by && !by.startsWith("sensor") && vis.calm <= 0 && vis.slip <= 0 && !["flee", "sneak", "sniff", "retreat", "nap"].includes(st.mode)) {
+    if (seen && by && !by.startsWith("flood") && vis.calm <= 0 && vis.slip <= 0 && !["flee", "sneak", "sniff", "retreat", "nap"].includes(st.mode)) {
       if (!vis.peeking) {
         vis.peeking = true; vis.peekT = 0;
         if (st.mode !== "drink" && st.mode !== "snack") { st.detour = null; st.pauseHide = false; setMode("look", rnd(3.5, 5)); }
@@ -2883,6 +2982,11 @@
         beamCut(f.x, f.y - 18 * f.h, ang, 190, .38, 1);
         lightCut(f.x, f.y - 10, 34, .9);
       }
+      // (#7) triggered floodlights punch a bright beam through the darkness
+      for (const f of SENSORS) if (f.lit > .01) {
+        beamCut(f.mx, f.my, f.ang, f.len * 1.08, f.spread + .05, Math.min(1, f.lit * 1.15));
+        lightCut(f.mx + Math.cos(f.ang) * f.len * .55, f.my + Math.sin(f.ang) * f.len * .55, f.len * .42, f.lit);
+      }
       // (#5) Bigfoot is not lit by moonlight any more; only flashlights, security lights reveal him
       nctx.restore();
     }
@@ -2897,6 +3001,13 @@
         const g = ctx.createRadialGradient(HOME.x, HOME.y, 20, HOME.x, HOME.y, 210);
         g.addColorStop(0, "rgba(255,236,170," + .28 * dk + ")"); g.addColorStop(1, "rgba(255,236,170,0)");
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(HOME.x, HOME.y, 210, 0, 6.29); ctx.fill();
+      }
+      for (const fl of SENSORS) if (fl.lit > .01) {
+        ctx.save(); ctx.translate(fl.mx, fl.my); ctx.rotate(fl.ang);
+        const fg = ctx.createRadialGradient(0, 0, 6, 0, 0, fl.len * 1.05);
+        fg.addColorStop(0, "rgba(255,246,205," + .62 * fl.lit * dk + ")"); fg.addColorStop(.6, "rgba(255,222,130," + .4 * fl.lit * dk + ")"); fg.addColorStop(1, "rgba(255,210,110,0)");
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, fl.len * 1.05, -fl.spread - .05, fl.spread + .05); ctx.closePath(); ctx.fill();
+        ctx.restore();
       }
       for (const f of visibleFam()) {
         const ang = (f.kx || f.ky) && f.kang !== undefined ? f.kang : (f.hang !== undefined ? f.hang : (f.face < 0 ? Math.PI : 0));
@@ -2933,6 +3044,7 @@
     ctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
     drawBackground();
     drawClueRipples();
+    drawFloodGround();
     flowers.forEach(drawFlower);
     marginTrees.forEach(t => { if ((t.y < -10 || t.y > WH + 10 || t.x < -10 || t.x > WW + 10) && riverDist(t.x, t.y + 2) > 44) drawPine(t); });
     marginFlowers.forEach(f => { if ((f.y < 0 || f.y > WH || f.x < 0 || f.x > WW) && riverDist(f.x, f.y) > 40) drawFlower(f); });
@@ -2945,9 +3057,9 @@
     items.push({ y: LOGS[1].y + 12, f: () => drawLog(LOGS[1], false) });
     BERRIES.forEach(b => items.push({ y: b.y + 30, f: () => drawBerryBush(b) }));
     items.push({ y: CAVE.y + 40, f: drawCave });
-    SENSORS.forEach(s => items.push({ y: s.y, f: () => drawSensor(s) }));
     items.push({ y: HOME.y - 80, f: drawBackyard });
     items.push({ y: HOME.y + 24, f: drawHouse });
+    items.push({ y: HOME.y + 25, f: () => SENSORS.forEach(drawFloodFixture) });
     items.push({ y: st.y + 16 - 12 * (st.mode === "nap" ? 0 : st.hide), f: drawBigfoot });
     FAM.forEach(f => { if (f.hs !== "inside") items.push({ y: f.y + 2, f: () => drawPerson(f) }); });
     if (tabby.hs !== "inside") items.push({ y: tabby.y + 2, f: drawTabby });
@@ -2979,7 +3091,8 @@
     const d = dist(st.x, st.y, HOME.x, HOME.y);
     const close = Math.max(0, Math.min(1, 1 - (d - 110) / 330));
     SENSORS.forEach(s => { const el = dots[s.id]; if (!el) return;
-      el.classList.toggle("off", !s.active); el.classList.toggle("alert", s.alert > 0 && Math.floor(st.clock * 6) % 2 === 0); });
+      el.classList.toggle("off", !s.active); el.classList.remove("alert");
+      el.classList.toggle("trig", s.active && s.lit > .3); el.classList.toggle("trigbf", s.active && s.lit > .3 && s.byBF); });
     shieldInd.classList.toggle("off", !st.shield);
     { const orb = $("#bf-sky-orb"); if (orb) { const u = day.t / DAY_LEN; orb.style.left = (u * 100) + "%";
         const night = darkness() > .5; orb.querySelector(".orb-sun").style.display = night ? "none" : ""; orb.querySelector(".orb-moon").style.display = night ? "" : "none"; } }
@@ -2994,7 +3107,7 @@
     { const pb = $("#bf-play"); if (pb) { pb.dataset.tip = st.paused ? "Play" : "Pause"; } }
     const setP = (id, on) => { const b = $(id); if (b) b.setAttribute("aria-pressed", String(on)); };
     setP("#bf-play", !st.paused); setP("#bf-radar", st.radar); setP("#bf-shield", st.shield); setP("#bf-cookie", st.cookie);
-    SENSORS.forEach(s => setP("#bf-s-" + s.id, s.active));
+    SENSORS.forEach(s => { setP("#bf-s-" + s.id, s.active); const b = $("#bf-s-" + s.id); if (b) b.classList.toggle("trig", s.active && s.lit > .3); });
     $("#bf-play .ic-pause").style.display = st.paused ? "none" : "";
     $("#bf-play .ic-play").style.display = st.paused ? "" : "none";
   }
@@ -3026,7 +3139,7 @@
     try {
       const dt = Math.min((now - last) / 1000, .1); last = now;
       checkSize();
-      step(dt); famStep(dt); tabbyStep(dt); dayStep(dt); visStep(dt); render();
+      step(dt); famStep(dt); tabbyStep(dt); dayStep(dt); floodStep(dt); visStep(dt); render();
     } catch (err) {
       st.errors = (st.errors || 0) + 1;
       if (st.errors <= 3 && window.console) console.error("bigfoot frame error", err);
@@ -3043,7 +3156,7 @@
     if (dist(wx, wy, st.x, st.y) < 55) { pingBigfoot(); return; }
     for (const f of visibleFam()) if (Math.abs(wx - f.x) < 24 && wy < f.y + 10 && wy > f.y - 62 * f.h) { fam.sel = f.id; f.wave = Math.max(f.wave, .6); return; }
     if (tabby.hs !== "inside" && Math.abs(wx - tabby.x) < 30 && wy < tabby.y + 10 && wy > tabby.y - 50) { if (tabby.hs === "outside") fam.sel = "tabby"; return; }
-    for (const sn of SENSORS) if (dist(wx, wy, sn.x, sn.y) < 26) { sn.active = !sn.active; return; }
+    for (const sn of SENSORS) if (dist(wx, wy, sn.mx, sn.my) < 17) { sn.active = !sn.active; return; }
     if (st.cookie && dist(wx, wy, COOKIE.x, COOKIE.y) < 26) { st.cookie = false; return; }
     if (inHouseBox(wx, wy)) { onHouse(); return; }
     const m = fam.sel ? famById(fam.sel) : null;
@@ -3128,7 +3241,7 @@
     drink: () => { setMode("drink", 30); st.drinkDrops = []; },
     sneak: () => { st.cookie = true; st.cookieTimer = 0.01; },
     teleport: (x, y) => { st.x = x; st.y = y; },
-    ff: (secs) => { for (let t = 0; t < secs; t += 1 / 30) { step(1 / 30); famStep(1 / 30); tabbyStep(1 / 30); dayStep(1 / 30); visStep(1 / 30); } render(); },
+    ff: (secs) => { for (let t = 0; t < secs; t += 1 / 30) { step(1 / 30); famStep(1 / 30); tabbyStep(1 / 30); dayStep(1 / 30); floodStep(1 / 30); visStep(1 / 30); } render(); },
     family: () => ({ sel: fam.sel, celeb: fam.celeb ? fam.celeb.who : null, finds: fam.finds, cooldown: +fam.cooldown.toFixed(1), members: FAM.map(f => ({ id: f.id, hs: f.hs, x: Math.round(f.x), y: Math.round(f.y), tx: f.tx === null ? null : Math.round(f.tx), ty: f.ty === null ? null : Math.round(f.ty) })) }),
     send: (id, x, y) => sendFam(famById(id), x, y),
     select: (id) => selectFam(id),
@@ -3140,7 +3253,8 @@
     setDay: (t) => { day.t = t; render(); },
     covers: () => COVERS.map(c => ({ kind: c.kind, x: Math.round(c.x), y: Math.round(c.y), ox: Math.round(c.ox), oy: Math.round(c.oy) })),
     vis: () => ({ a: +vis.a.toFixed(3), draw: +vis.draw.toFixed(3), shadow: +vis.shadow.toFixed(3), glimpse: +vis.glimpse.toFixed(2), slip: vis.slip, calm: +vis.calm.toFixed(1), seen: vis.seen, by: vis.by, peeking: vis.peeking, spots: vis.spots, hide: +st.hide.toFixed(2), cover: (hidingCover() || {}).kind || null, footprints: st.footprints.length, rustles: trees.filter(t => t.rustle > 0).length + rocks.filter(t => t.rustle > 0).length }),
-    sensors: () => SENSORS.map(s => ({ id: s.id, active: s.active, alert: s.alert > 0 })),
+    sensors: () => SENSORS.map(s => ({ id: s.id, active: s.active, alert: s.alert > 0, lit: +s.lit.toFixed(2), hold: +s.hold.toFixed(1), byBF: s.byBF, mx: s.mx, my: s.my })),
+    flood: (id, on) => { const s = SENSORS.find(q => q.id === id); if (s) s.active = on; },
   };
 })();
 })();
