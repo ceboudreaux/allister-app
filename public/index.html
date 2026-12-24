@@ -529,8 +529,6 @@
   </div>
   <div id="bf-stage"><canvas id="bf-canvas"></canvas></div>
   <div id="bf-dock">
-    <button id="bf-play" data-tip="Pause" class="bf-btn" type="button" tabindex="-1" aria-label="Play or pause" aria-pressed="true"><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M7 4.5v15a1 1 0 0 0 1.5.87l12.5-7.5a1 1 0 0 0 0-1.74L8.5 3.63A1 1 0 0 0 7 4.5z"/></svg></button>
-    <span class="sep" aria-hidden="true"></span>
     <button id="bf-ping" data-tip="Ping Bigfoot" class="bf-btn" type="button" tabindex="-1" aria-label="Ping Bigfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5" fill="#ffd166" stroke="none"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9"/><path d="M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15" stroke="#ffd166"/></svg></button>
     <button id="bf-radar" data-tip="Toggle radar" class="bf-btn" type="button" tabindex="-1" aria-label="Radar sweep" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18.5 5.5" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
     <button id="bf-shield" data-tip="Toggle house shield" class="bf-btn" type="button" tabindex="-1" aria-label="Home perimeter shield" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#22c55e" stroke="currentColor" stroke-width="1.5"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1278,7 +1276,7 @@
   ];
 
   const st = {
-    running: false, visible: false, paused: false, speed: "slow",
+    running: false, visible: false, speed: "slow",
     radar: true, shield: true, cookie: false,
     route: 0, seg: 0, t: 0, x: 150, y: 200, angle: 0, face: 1,
     mode: "walk", modeT: 0, modeDur: 0, walkPhase: 0, clock: 0,
@@ -1568,7 +1566,6 @@
         (st.mode === "pause" || st.mode === "look" || ((st.mode === "walk" || st.mode === "retreat") && nearCover() < 70)) ? 1 : 0;
       st.hide += (wantHide - st.hide) * Math.min(1, dt * 3);
     }
-    if (st.paused) return;
     if (st.mode === "found") return;
 
     const sp = SPEED[st.speed];
@@ -1719,7 +1716,6 @@
     for (const f of SENSORS) {
       if (f.trig > 0) f.trig -= dt;
       if (!f.active) { f.hold = 0; f.bfIn = false; f.byBF = false; f.lit += (0 - f.lit) * Math.min(1, dt * 3); if (f.lit < .01) f.lit = 0; continue; }
-      if (st.paused) continue;
       const bfIn = inFloodFan(f, st.x, st.y + 4);
       let trigBF = false, trigFam = false;
       if (bfIn && (bfMoving || !f.bfIn)) trigBF = true;   // Bigfoot moving inside (or just stepping in)
@@ -1973,7 +1969,6 @@
 
   function drawCave() {
     ctx.save(); ctx.translate(CAVE.x, CAVE.y);
-    const swc = rustleSway(CAVE, .05); if (swc) { ctx.translate(0, 40); ctx.rotate(swc); ctx.translate(0, -40); }
     ctx.fillStyle = "#6b6f78"; ctx.beginPath(); ctx.moveTo(-70, 40); ctx.quadraticCurveTo(-80, -40, -20, -55);
     ctx.quadraticCurveTo(40, -70, 70, -10); ctx.quadraticCurveTo(85, 30, 70, 40); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#858a94"; ctx.beginPath(); ctx.moveTo(-50, -20); ctx.quadraticCurveTo(-10, -55, 40, -35); ctx.quadraticCurveTo(0, -40, -50, -20); ctx.fill();
@@ -1995,7 +1990,8 @@
   }
 
   function drawLog(l, horiz) {
-    ctx.save(); ctx.translate(l.x, l.y + rustleSway(l, 30) * 12); if (!horiz) ctx.rotate(.3); ctx.rotate(rustleSway(l, .05));
+    ctx.save(); ctx.translate(l.x, l.y); if (!horiz) ctx.rotate(.3);
+    ctx.rotate(rustleSway(l, .035)); // gentle in-place wobble around the log's own center (never a translation)
     ctx.fillStyle = "rgba(0,0,0,.25)"; rr(-44, -6, 92, 26, 10); ctx.fill();
     ctx.fillStyle = "#7a4a24"; rr(-46, -14, 92, 26, 12); ctx.fill();
     ctx.fillStyle = "#4f8a3c"; rr(-40, -16, 70, 8, 4); ctx.fill();
@@ -2005,7 +2001,7 @@
   }
 
   function drawRock(r) {
-    ctx.save(); ctx.translate(r.x + rustleSway(r, 22) * 14, r.y); ctx.scale(r.s, r.s);
+    ctx.save(); ctx.translate(r.x, r.y); ctx.scale(r.s, r.s);
     ctx.fillStyle = "#7d828c"; ctx.beginPath(); ctx.moveTo(-22, 10); ctx.lineTo(-16, -10); ctx.lineTo(4, -18); ctx.lineTo(22, -6); ctx.lineTo(20, 10); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#5f8f4a"; ctx.beginPath(); ctx.ellipse(-2, -12, 14, 5, -.1, 0, 6.29); ctx.fill();
     ctx.restore();
@@ -2223,6 +2219,8 @@
     return c.ref;
   }
   function startRustle(c) {
+    // Trees and berry bushes rustle, logs wobble gently in place; boulders and the cave stay completely still.
+    if (c.kind !== "tree" && c.kind !== "berry" && c.kind !== "log") return;
     const t = coverRustleTarget(c);
     if (!t) return;
     t.rustle = 1.3; t.rustleKind = c.kind;
@@ -2245,7 +2243,6 @@
     else if (st.mode !== "flee") setMode("pause", rnd(1.5, 2.5));
   }
   function visStep(dt) {
-    if (st.paused) return;
     const dk = darkness();
     let target = 0, by = "";
     const watchers = visibleAll().filter(m => m.hs !== "returning" || true);
@@ -2321,10 +2318,8 @@
       if (vis.rustleIn <= 0) { startRustle(hc); vis.rustleIn = rnd(3.5, 7); }
     } else if (vis.rustleIn <= 0) vis.rustleIn = 1.5;
     for (const t of trees) if (t.rustle > 0) t.rustle -= dt;
-    for (const t of rocks) if (t.rustle > 0) t.rustle -= dt;
-    for (const t of LOGS) if (t.rustle > 0) t.rustle -= dt;
     for (const t of BERRIES) if (t.rustle > 0) t.rustle -= dt;
-    if (CAVE.rustle > 0) CAVE.rustle -= dt;
+    for (const t of LOGS) if (t.rustle > 0) t.rustle -= dt;
 
     // river ripples keep spreading while he drinks (visible even if he is concealed)
     if (st.mode === "drink" && Math.random() < dt * 1.1) vis.ripples.push({ x: st.x + rnd(-6, 6), y: st.y + 30, age: 0 });
@@ -2605,7 +2600,6 @@
   }
 
   function famStep(dt) {
-    if (st.paused) return;
     if (fam.cooldown > 0) fam.cooldown -= dt;
     for (const f of FAM) {
       if (f.wave > 0) f.wave -= dt;
@@ -2821,7 +2815,6 @@
     }
   }
   function tabbyStep(dt) {
-    if (st.paused) return;
     if (tabby.hs === "inside") {
       if (st.clock >= tabby.nextAllowed) startTabbyOuting();
       return;
@@ -2927,7 +2920,7 @@
   const day = { t: 8, lights: true };
   const nightCv = document.createElement("canvas");
   const nctx = nightCv.getContext("2d");
-  function dayStep(dt) { if (!st.paused) day.t = (day.t + dt) % DAY_LEN; }
+  function dayStep(dt) { day.t = (day.t + dt) % DAY_LEN; }
   // 0 = full day, 1 = full night; smooth dusk and dawn
   function darkness() {
     const u = day.t / DAY_LEN;
@@ -3108,12 +3101,9 @@
       const nm = { mom: "Mom", dad: "Dad", kid: "Allister", tabby: "Tabby cat" }[id];
       b.dataset.tip = m.hs === "inside" ? nm + " — come outside" : sel ? nm + " — go inside" : m.hs === "returning" ? nm + " — come back outside" : nm + " — select";
       b.setAttribute("aria-label", b.dataset.tip); });
-    { const pb = $("#bf-play"); if (pb) { pb.dataset.tip = st.paused ? "Play" : "Pause"; } }
     const setP = (id, on) => { const b = $(id); if (b) b.setAttribute("aria-pressed", String(on)); };
-    setP("#bf-play", !st.paused); setP("#bf-radar", st.radar); setP("#bf-shield", st.shield); setP("#bf-cookie", st.cookie);
+    setP("#bf-radar", st.radar); setP("#bf-shield", st.shield); setP("#bf-cookie", st.cookie);
     SENSORS.forEach(s => { setP("#bf-s-" + s.id, s.active); const b = $("#bf-s-" + s.id); if (b) b.classList.toggle("trig", s.active && s.lit > .3); });
-    $("#bf-play .ic-pause").style.display = st.paused ? "none" : "";
-    $("#bf-play .ic-play").style.display = st.paused ? "" : "none";
   }
 
   // keep hover captions inside the viewport (leftmost / rightmost buttons)
@@ -3174,7 +3164,6 @@
     sendFam(m, wx, wy);
   });
   const on = (id, fn) => { const b = $(id); b.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") e.preventDefault(); }); b.addEventListener("click", () => { b.blur(); fn(); }); };
-  on("#bf-play", () => { st.paused = !st.paused; });
   on("#bf-ping", pingBigfoot);
   on("#bf-radar", () => { st.radar = !st.radar; });
   on("#bf-shield", () => { st.shield = !st.shield; });
@@ -3238,7 +3227,7 @@
   if (wantsBigfoot) enterBigfoot(location.hash !== "#bigfoot");
 
   window.__bigfootDebug = {
-    state: () => ({ hide: +st.hide.toFixed(2), coverHops: st.coverHops, cover: st.cover ? st.cover.kind : null, nearCover: Math.round(nearCover()), pauses: st.pauses, pauseIn: +st.pauseIn.toFixed(1), mode: st.mode, x: Math.round(st.x), y: Math.round(st.y), route: st.route, speed: st.speed, paused: st.paused, cookie: st.cookie, shield: st.shield, visible: st.visible }),
+    state: () => ({ hide: +st.hide.toFixed(2), coverHops: st.coverHops, cover: st.cover ? st.cover.kind : null, nearCover: Math.round(nearCover()), pauses: st.pauses, pauseIn: +st.pauseIn.toFixed(1), mode: st.mode, x: Math.round(st.x), y: Math.round(st.y), route: st.route, speed: st.speed, cookie: st.cookie, shield: st.shield, visible: st.visible }),
     nap: () => { setMode("nap", 30); },
     snack: () => { setMode("snack", 20); },
     look: () => { setMode("look", 20); },

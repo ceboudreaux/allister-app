@@ -113,8 +113,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 
 | Control | Caption | What it does |
 | --- | --- | --- |
-| Play/Pause | Pause / Play | Pauses or resumes Bigfoot, the family, the tabby, and the day/night cycle. |
-| Ping | Ping Bigfoot | If Bigfoot is in view, he waves and quietly slips back into cover. If he is hidden, Ping does not reveal where he is; it only makes the cover he is hiding behind rustle (or ripples the water if he is drinking). |
+| Ping | Ping Bigfoot | If Bigfoot is in view, he waves and quietly slips back into cover. If he is hidden, Ping does not reveal where he is; it only makes the cover he is hiding behind rustle (or wobble, for a log) if it is a tree, berry bush, or log (or ripples the water if he is drinking). |
 | Radar | Toggle radar | Turns the rotating green radar sweep around the house on or off (on by default). When the sweep crosses a moving Bigfoot inside its range, it gives only a brief, soft glimpse of him (about 2.5 seconds, fading), as a hint to go and investigate. |
 | Shield | Toggle house shield | Turns the dashed green shield ring around the house on or off (on by default). |
 | Lights | House security lights | Turns the house security lights on or off (on by default); they light up the house and backyard at night. |
@@ -124,7 +123,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 
 **Tapping the map**
 
-- **Bigfoot:** same as Ping (only works as a tap on him while he is visible; tapping the spot where a hidden Bigfoot is only makes his cover rustle).
+- **Bigfoot:** same as Ping (only works as a tap on him while he is visible; tapping the spot where a hidden Bigfoot is only makes his cover rustle or wobble, and only if it is a tree, berry bush, or log).
 - **A family member or the tabby:** selects them.
 - **A floodlight fixture on the house:** arms or disarms it.
 - **The planted cookie:** removes it.
@@ -150,7 +149,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 - **Pace:** Bigfoot always walks slowly (15 world units per second). He leaves subtle muddy footprints that fade over about 18 seconds, so kids can follow his trail.
 - **Concealed by default:** Bigfoot is invisible (fully transparent) unless something reveals him, and there is no ring around him. The only exception is a very faint, fleeting shadow silhouette that can appear now and then while he walks across open ground in daylight. At night he is not lit by moonlight and his eyes do not glint unless he has been spotted.
 - **What reveals him:** a family member or the tabby nearby in daylight; at night, a family flashlight beam, standing very close to him, or the house security lights (when he is near the lit house); a lit motion floodlight while he is standing in its beam; and briefly, the radar sweep. He fades in and out smoothly.
-- **Clues:** muddy footprints; the tree, boulder, log, berry bush, or cave he is hiding behind sways gently every few seconds; concentric ripples spread on the river while he drinks, even if he is concealed; berries he drops while snacking stay faintly visible; and a cookie draws him out of cover toward the yard, where someone watching nearby can catch a sighting.
+- **Clues:** muddy footprints; if he is hiding behind a tree or berry bush, its leaves rustle gently every few seconds (a hollow log wobbles gently in place instead; boulders and the cave never move); concentric ripples spread on the river while he drinks, even if he is concealed; berries he drops while snacking stay faintly visible; and a cookie draws him out of cover toward the yard, where someone watching nearby can catch a sighting.
 - **Routes:** He follows closed loops of waypoints and chooses among **4 routes**: an outer loop past the cave, log, berries, and bridge; a loop that crosses the wooden bridge and wanders the south woods; a loop that visits the cave and naps under the pines; and a berry loop on the east side. Each time he completes a loop there is a 70% chance he switches to a different one. If he can't get closer to a waypoint for 6 seconds, he moves on to the next one.
 - **Stops along the way:** At waypoints marked for it (once enough time has passed since the last activity), he:
   - **Naps** for 14–22 seconds, curled up with closed eyes, floating Z z z, a crescent moon, and twinkling stars.
@@ -178,7 +177,7 @@ The four N/S/E/W sensors are motion-activated floodlights mounted on the house (
 
 ### Day/night cycle and lighting
 
-- **Cycle:** One full cycle lasts **150 seconds**: day for the first 40%, dusk from 40% to 52%, night from 52% to 86%, dawn from 86% to 98%, then day again. The game starts in daytime. The cycle pauses when the game is paused.
+- **Cycle:** One full cycle lasts **150 seconds**: day for the first 40%, dusk from 40% to 52%, night from 52% to 86%, dawn from 86% to 98%, then day again. The game starts in daytime.
 - **Sky meter:** The orb slides from left to right and shows a sun during the day and a moon at night. Clicking or tapping the meter sets the time to that point in the cycle.
 - **Night:** A warm tint appears at dusk, and the map darkens at night.
 - **Lights at night:**
