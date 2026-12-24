@@ -118,6 +118,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 | Shield | Toggle house shield | Turns the dashed green shield ring around the house on or off (on by default). |
 | Lights | House security lights | Turns the house security lights on or off (on by default); they light up the house and backyard at night. |
 | Cookie | Plant cookie trap | Plants a cookie on a plate just southeast of the house, or removes it. |
+| Pizza | Offer pizza | Puts a steaming pepperoni pizza slice on a plate on the grass southwest of the house, or removes it (#11). Can be out at the same time as the cookie. |
 | N / S / E / W | North motion floodlight / South motion floodlight / East motion floodlight / West motion floodlight | Arms or disarms that motion-activated floodlight (all armed by default). The button shows a floodlight icon with its compass badge, and lights up warm amber while that floodlight is on. |
 | Mom, Dad, Allister, Tabby cat | e.g. "Mom — come outside", "Mom — select", "Mom — go inside", "Mom — come back outside" | Family buttons; see below. They start dimmed because everyone starts inside the house. |
 
@@ -127,6 +128,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 - **A family member or the tabby:** selects them.
 - **A floodlight fixture on the house:** arms or disarms it.
 - **The planted cookie:** removes it.
+- **The offered pizza:** removes it.
 - **The house:** sends the selected family member (or tabby) back inside if they are outside; otherwise it toggles the house shield.
 - **Anywhere else:** walks the selected family member (or a player-controlled tabby) there.
 - **Keyboard:** Arrow keys or WASD walk the selected family member. Number keys **1**, **2**, **3**, **4** press the Mom, Dad, Allister, and Tabby buttons.
@@ -149,7 +151,7 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 - **Pace:** Bigfoot always walks slowly (15 world units per second). He leaves subtle muddy footprints that fade over about 18 seconds, so kids can follow his trail.
 - **Concealed by default:** Bigfoot is invisible (fully transparent) unless something reveals him, and there is no ring around him. The only exception is a very faint, fleeting shadow silhouette that can appear now and then while he walks across open ground in daylight. At night he is not lit by moonlight and his eyes do not glint unless he has been spotted.
 - **What reveals him:** a family member or the tabby nearby in daylight; at night, a family flashlight beam, standing very close to him, or the house security lights (when he is near the lit house); a lit motion floodlight while he is standing in its beam; and briefly, the radar sweep. He fades in and out smoothly.
-- **Clues:** muddy footprints; if he is hiding behind a tree or berry bush, its leaves rustle gently every few seconds (a hollow log wobbles gently in place instead; boulders and the cave never move); concentric ripples spread on the river while he drinks, even if he is concealed; berries he drops while snacking stay faintly visible; and a cookie draws him out of cover toward the yard, where someone watching nearby can catch a sighting.
+- **Clues:** muddy footprints; if he is hiding behind a tree or berry bush, its leaves rustle gently every few seconds (a hollow log wobbles gently in place instead; boulders and the cave never move); concentric ripples spread on the river while he drinks, even if he is concealed; berries he drops while snacking stay faintly visible; and a cookie or pizza draws him out of cover toward the yard, where someone watching nearby can catch a sighting.
 - **Routes:** He follows closed loops of waypoints and chooses among **4 routes**: an outer loop past the cave, log, berries, and bridge; a loop that crosses the wooden bridge and wanders the south woods; a loop that visits the cave and naps under the pines; and a berry loop on the east side. Each time he completes a loop there is a 70% chance he switches to a different one. If he can't get closer to a waypoint for 6 seconds, he moves on to the next one.
 - **Stops along the way:** At waypoints marked for it (once enough time has passed since the last activity), he:
   - **Naps** for 14–22 seconds, curled up with closed eyes, floating Z z z, a crescent moon, and twinkling stars.
@@ -163,6 +165,12 @@ Every button shows a short hover caption for adults (for example "Ping Bigfoot")
 - **Cookie trap:** About 4 seconds of walking after a cookie is planted, Bigfoot sneaks toward it at 1.4× his walking speed, crouched. He approaches from the side least guarded by armed floodlights or stationary family members, and ignores the house shield while sneaking.
   - **Caught:** While sneaking or sniffing, if the shield is on and he is within the shield plus 40 units, the shield flashes red and he flees back to where he started the sneak at 3.2× speed. Motion floodlights do not scare him off; if he sneaks through an armed floodlight's fan, it snaps on and lights him up instead.
   - **Not caught:** He sniffs the cookie for 2.2 seconds, then the cookie disappears and the cookie button turns off. He retreats to where he started the sneak at 1.6× speed and resumes his route.
+- **Pizza (#11):** Pizza is Bigfoot's favorite, and he reacts differently to it than to a cookie.
+  - **Pizza first:** If a pizza is out, he heads for the pizza before any cookie. He sets off after about 1.6 seconds of walking (a cookie takes about 4 seconds). If a pizza is offered while he is already sneaking toward a cookie, he switches to the pizza.
+  - **Faster and eager:** He hurries to the pizza at 1.6× his cookie-sneak speed (about 2.2× his normal walk), upright rather than crouched, leaning forward with a bouncier stride.
+  - **Bolder:** On the way to pizza he is much less wary of armed motion floodlight fans and stationary family members, and picks his approach side with little regard for who is guarding it, so pizza is a good way to tempt him into a floodlight beam or close to the family. The house shield still catches him if it is on; afterward he tries the pizza again after about 6 seconds, sooner than he retries a cookie.
+  - **Eating and reset:** He gobbles the pizza for about 2.6 seconds with a happy munching arm and a few small falling crumbs (no celebration burst). Then the pizza disappears and the pizza button turns off, the same reset as the cookie. If a cookie is still out, he then calmly sneaks over to the cookie; otherwise he retreats to where he started and resumes his route.
+  - The pizza slice sits on a white plate with rising steam wisps so it looks fresh and hot. Tapping the pizza on the map removes it.
 
 ### Motion floodlights (N / S / E / W)
 

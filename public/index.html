@@ -534,6 +534,7 @@
     <button id="bf-shield" data-tip="Toggle house shield" class="bf-btn" type="button" tabindex="-1" aria-label="Home perimeter shield" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#22c55e" stroke="currentColor" stroke-width="1.5"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="bf-lights" data-tip="House security lights" class="bf-btn" type="button" tabindex="-1" aria-label="House security lights" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 14 4v14L4 13z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.4" stroke-linejoin="round"/><rect x="14" y="6" width="3" height="10" rx="1" fill="#cbd5e1"/><path d="M19 7h3M19 11h3.5M19 15h3" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button id="bf-cookie" data-tip="Plant cookie trap" class="bf-btn" type="button" tabindex="-1" aria-label="Cookie decoy trap" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d99a4e" stroke="#8a5520" stroke-width="1.8"/><g fill="#4a2a12"><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="8.5" r="1.4"/><circle cx="14.5" cy="15" r="1.7"/><circle cx="8.5" cy="14.5" r="1.3"/><circle cx="12" cy="12" r="1.2"/></g></svg></button>
+    <button id="bf-pizza" data-tip="Offer pizza" class="bf-btn" type="button" tabindex="-1" aria-label="Pizza treat" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22.2 3.4 6.6C6 4.9 9 4 12 4s6 .9 8.6 2.6z" fill="#f6c453" stroke="#b5651d" stroke-width="1.3" stroke-linejoin="round"/><path d="M3.4 6.6C6 4.9 9 4 12 4s6 .9 8.6 2.6l-1.1 2C17.2 7.3 14.7 6.6 12 6.6S6.8 7.3 4.5 8.6z" fill="#d99a4e" stroke="#8a5520" stroke-width="1.2" stroke-linejoin="round"/><g fill="#c8321f" stroke="#8f1f12" stroke-width=".6"><circle cx="12" cy="10" r="1.9"/><circle cx="9.6" cy="14.6" r="1.6"/><circle cx="14.2" cy="15.2" r="1.6"/></g></svg></button>
     <span class="sep" aria-hidden="true"></span>
     <button id="bf-s-north" data-tip="North motion floodlight" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="North motion-activated floodlight" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4" stroke="#a1a1aa" stroke-width="2.2" stroke-linecap="round"/><rect x="6.5" y="6" width="8" height="12" rx="2" fill="#71717a" stroke="#e4e4e7" stroke-width="1.3"/><rect x="13.5" y="7" width="2.6" height="10" rx="1" fill="#fef9c3"/><path d="M18.5 7.5 22 5.5M19 12h3.5M18.5 16.5 22 18.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="20.3" r="1.6" fill="#34d399"/></svg><span class="bf-dir" aria-hidden="true">N</span></button>
     <button id="bf-s-south" data-tip="South motion floodlight" class="bf-btn bf-sensor" type="button" tabindex="-1" aria-label="South motion-activated floodlight" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4" stroke="#a1a1aa" stroke-width="2.2" stroke-linecap="round"/><rect x="6.5" y="6" width="8" height="12" rx="2" fill="#71717a" stroke="#e4e4e7" stroke-width="1.3"/><rect x="13.5" y="7" width="2.6" height="10" rx="1" fill="#fef9c3"/><path d="M18.5 7.5 22 5.5M19 12h3.5M18.5 16.5 22 18.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="20.3" r="1.6" fill="#34d399"/></svg><span class="bf-dir" aria-hidden="true">S</span></button>
@@ -1225,6 +1226,10 @@
   const BRIDGE = { x: 330, y: 505 };
   const LOGS = [{ x: 690, y: 95 }, { x: 190, y: 520 }];
   const COOKIE = { x: 590, y: 405 };
+  // (#11) Pizza sits on the grass southwest of the house, opposite the cookie, clear of the river
+  const PIZZA = { x: 408, y: 404 };
+  const PIZZA_SPEED = 1.6;   // pizza approach is 1.6x the cookie-sneak speed
+  const PIZZA_DELAY = 1.6;   // seconds of walking before he heads for a freshly offered pizza (cookie: 4)
   /* (#7) The four N/S/E/W sensors are now motion-activated floodlights mounted on the
      house, each aimed outward in its cardinal direction.
      mx,my = fixture position on the house wall; ang = outward aim; x,y = centre of the
@@ -1277,12 +1282,13 @@
 
   const st = {
     running: false, visible: false, speed: "slow",
-    radar: true, shield: true, cookie: false,
+    radar: true, shield: true, cookie: false, pizza: false,
     route: 0, seg: 0, t: 0, x: 150, y: 200, angle: 0, face: 1,
     mode: "walk", modeT: 0, modeDur: 0, walkPhase: 0, clock: 0,
     nextActIn: 22, ping: 0, wave: 0, wake: 0,
     footprints: [], berries: [], sinceFoot: 0,
     sneakFrom: null, sneakPhase: 0, cookieEaten: 0, cookieTimer: 0,
+    lure: "cookie", pizzaTimer: 0, crumbs: [],
     radarAngle: 0, look: 0, alertFlash: 0,
   };
 
@@ -1438,9 +1444,10 @@
   function avoidZones(opts) {
     const z = [];
     // (#7) Bigfoot is cautious around armed floodlight fans, but only softly, so routes, the river and the cookie still bring him through
-    for (const sn of SENSORS) if (sn.active) z.push({ id: "s" + sn.id, x: sn.x, y: sn.y, r: sn.r * .62, soft: true });
+    const bold = !!opts.bold; // (#11) heading for pizza: much less wary of floodlight fans and people
+    for (const sn of SENSORS) if (sn.active) z.push({ id: "s" + sn.id, x: sn.x, y: sn.y, r: sn.r * (bold ? .22 : .62), soft: true });
     if (st.shield && !opts.noShield) z.push({ id: "shield", x: HOME.x, y: HOME.y, r: SHIELD_R + SHIELD_BUF });
-    if (!opts.noPeople) for (const f of FAM) if (f.hs === "outside" && !f.moving && !(fam.celeb && fam.celeb.who === f.id)) z.push({ id: "p" + f.id, x: f.x, y: f.y, r: PERSON_R });
+    if (!opts.noPeople) for (const f of FAM) if (f.hs === "outside" && !f.moving && !(fam.celeb && fam.celeb.who === f.id)) z.push({ id: "p" + f.id, x: f.x, y: f.y, r: PERSON_R * (bold ? .45 : 1) });
     return z;
   }
   // returns a unit direction toward (gx, gy), bent smoothly around avoidance zones
@@ -1549,6 +1556,13 @@
     return bd;
   }
 
+  function startLure(kind) {
+    st.lure = kind;
+    st.sneakFrom = { x: st.x, y: st.y };
+    st.sneakPhase = 0;
+    setMode("sneak");
+  }
+
   function step(dt) {
     st.clock += dt;
     if (st.radar) st.radarAngle = (st.radarAngle + dt * 0.9) % (Math.PI * 2);
@@ -1561,6 +1575,7 @@
     st.berries.forEach(b => b.age += dt);
     st.berries = st.berries.filter(b => b.age < 1.2);
     if (st.cookieEaten > 0) st.cookieEaten -= dt;
+    if (st.crumbs.length) { st.crumbs.forEach(c => { c.age += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 90 * dt; }); st.crumbs = st.crumbs.filter(c => c.age < .8); }
     {
       const wantHide = st.mode !== "nap" && st.mode !== "found" && st.mode !== "drink" && st.mode !== "snack" &&
         (st.mode === "pause" || st.mode === "look" || ((st.mode === "walk" || st.mode === "retreat") && nearCover() < 70)) ? 1 : 0;
@@ -1588,17 +1603,18 @@
     }
 
     if (st.mode === "walk") {
-      // Cookie temptation
-      if (st.cookie && st.cookieTimer <= 0 && st.cookieEaten <= 0) {
-        st.cookieTimer = rnd(18, 30);
-      }
-      if (st.cookie) {
-        st.cookieTimer -= dt;
-        if (st.cookieTimer <= 0 && st.cookieEaten <= 0) {
-          st.sneakFrom = { x: st.x, y: st.y };
-          st.sneakPhase = 0;
-          setMode("sneak");
-          return;
+      // Food temptation (#11): pizza is Bigfoot's favorite, so if a pizza is out he goes for it first;
+      // the cookie keeps its calmer timing and only tempts him when no pizza is out.
+      if (st.pizza) {
+        st.pizzaTimer -= dt;
+        if (st.pizzaTimer <= 0) { startLure("pizza"); return; }
+      } else {
+        if (st.cookie && st.cookieTimer <= 0 && st.cookieEaten <= 0) {
+          st.cookieTimer = rnd(18, 30);
+        }
+        if (st.cookie) {
+          st.cookieTimer -= dt;
+          if (st.cookieTimer <= 0 && st.cookieEaten <= 0) { startLure("cookie"); return; }
         }
       }
       // autonomous start/stop rhythm while roaming
@@ -1652,30 +1668,40 @@
     }
 
     if (st.mode === "sneak") {
-      // approach point just outside the cookie; if that side is guarded by an active sensor or a stationary
-      // family member, slip around to the least-guarded side of the cookie instead
+      // (#11) the food he is heading for may have been picked up, or a pizza may appear while he sneaks to the cookie
+      if (st.lure === "pizza" && !st.pizza) {
+        if (st.cookie) { st.lure = "cookie"; } else { setMode("retreat"); return; }
+      } else if (st.lure === "cookie" && st.pizza) {
+        st.lure = "pizza";
+      } else if (st.lure === "cookie" && !st.cookie) {
+        setMode("retreat"); return;
+      }
+      const pizza = st.lure === "pizza";
+      const L = pizza ? PIZZA : COOKIE;
+      // approach point just outside the food; if that side is guarded by an active sensor or a stationary
+      // family member, slip around to the least-guarded side instead (for pizza he cares much less about guards)
       let bestA = null, bestScore = -1e9;
       const from = st.sneakFrom;
-      const baseA = Math.atan2(from.y - COOKIE.y, from.x - COOKIE.x);
+      const baseA = Math.atan2(from.y - L.y, from.x - L.x);
       for (let i = 0; i < 16; i++) {
         const ang = baseA + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8);
-        const cx = COOKIE.x + Math.cos(ang) * 26, cy = COOKIE.y + Math.sin(ang) * 26;
+        const cx = L.x + Math.cos(ang) * 26, cy = L.y + Math.sin(ang) * 26;
         let score = -Math.abs(((ang - baseA + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 8;
-        for (const sn of SENSORS) if (sn.active) score += Math.min(dist(cx, cy, sn.x, sn.y) - sn.r, 60);
-        for (const f of FAM) if (f.hs === "outside" && !f.moving) score += Math.min(dist(cx, cy, f.x, f.y), 80) * .5;
+        for (const sn of SENSORS) if (sn.active) score += Math.min(dist(cx, cy, sn.x, sn.y) - sn.r, 60) * (pizza ? .25 : 1);
+        for (const f of FAM) if (f.hs === "outside" && !f.moving) score += Math.min(dist(cx, cy, f.x, f.y), 80) * (pizza ? .12 : .5);
         if (score > bestScore) { bestScore = score; bestA = { x: cx, y: cy }; }
       }
       const tx = bestA.x, ty = bestA.y;
       const d = dist(st.x, st.y, tx, ty);
-      const move = sp * 1.4 * dt;
-      const nearCookie = dist(st.x, st.y, COOKIE.x, COOKIE.y) < 120;
-      const dir = nearCookie ? { x: (tx - st.x) / Math.max(1e-3, d), y: (ty - st.y) / Math.max(1e-3, d) } : steerDir(tx, ty, { noShield: true });
+      const move = sp * 1.4 * (pizza ? PIZZA_SPEED : 1) * dt;
+      const nearCookie = dist(st.x, st.y, L.x, L.y) < 120;
+      const dir = nearCookie ? { x: (tx - st.x) / Math.max(1e-3, d), y: (ty - st.y) / Math.max(1e-3, d) } : steerDir(tx, ty, { noShield: true, bold: pizza });
       st.angle = Math.atan2(dir.y, dir.x);
       st.face = Math.cos(st.angle) < 0 ? -1 : 1;
-      st.walkPhase += dt * WALK_ANIM[st.speed] * 0.8;
+      st.walkPhase += dt * WALK_ANIM[st.speed] * (pizza ? 1.5 : 0.8);
       st.sinceFoot += move;
       if (st.sinceFoot > 26) { st.sinceFoot = 0; addFootprint(); }
-      if (d <= move + 2) { st.x = tx; st.y = ty; setMode("sniff", 2.2); return; }
+      if (d <= move + 2) { st.x = tx; st.y = ty; setMode("sniff", pizza ? 2.6 : 2.2); return; }
       st.x += dir.x * move; st.y += dir.y * move; clampMap();
       checkDetect();
       return;
@@ -1683,7 +1709,23 @@
 
     if (st.mode === "sniff") {
       if (checkDetect()) return;
-      if (st.modeT >= st.modeDur) { st.cookie = false; st.cookieEaten = 0; st.cookieTimer = 0; setMode("retreat"); }
+      const pizza = st.lure === "pizza";
+      if (pizza && st.pizza && Math.random() < dt * 7) {
+        // subtle crumbs while he happily gobbles the pizza
+        st.crumbs.push({ x: st.x + st.face * rnd(12, 20), y: st.y - rnd(8, 16), vx: st.face * rnd(4, 18), vy: rnd(-26, -8), age: 0 });
+      }
+      if (st.modeT >= st.modeDur) {
+        if (pizza) {
+          st.pizza = false; st.pizzaTimer = 0;
+          // pizza gone: if a cookie is still out, he calmly considers it afterward
+          if (st.cookie) { st.lure = "cookie"; setMode("sneak"); return; }
+        } else {
+          st.cookie = false; st.cookieEaten = 0; st.cookieTimer = 0;
+          if (st.pizza) { st.lure = "pizza"; setMode("sneak"); return; }
+        }
+        st.lure = "cookie";
+        setMode("retreat");
+      }
       return;
     }
 
@@ -1741,6 +1783,8 @@
     const shieldHit = st.shield && dist(st.x, st.y, HOME.x, HOME.y) < SHIELD_R + 40;
     if (shieldHit) {
       st.alertFlash = 2.2;
+      // (#11) chased off by the shield: he tries the pizza again after a short breather (sooner than he retries a cookie)
+      if (st.lure === "pizza") st.pizzaTimer = 6;
       setMode("flee");
       return true;
     }
@@ -2108,6 +2152,64 @@
       if (!eaten) { ctx.fillStyle = "#4a2a12"; [[-6, -4], [4, -6], [6, 4], [-3, 5], [0, 0]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.29); ctx.fill(); }); }
       ctx.restore();
     }
+    if (st.pizza) drawPizza();
+    for (const c of st.crumbs) {
+      ctx.globalAlpha = 1 - c.age / .8;
+      ctx.fillStyle = c.age * 7 % 2 < 1 ? "#e8b85a" : "#c8321f";
+      ctx.beginPath(); ctx.arc(c.x, c.y, 1.8, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // (#11) a warm pepperoni pizza slice on a plate, with gentle rising steam so it reads as fresh and hot
+  function drawPizza() {
+    ctx.save(); ctx.translate(PIZZA.x, PIZZA.y);
+    ctx.beginPath(); ctx.ellipse(0, 5, 24, 9.5, 0, 0, 6.29); ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 5, 17, 6.2, 0, 0, 6.29); ctx.strokeStyle = "rgba(120,150,190,.45)"; ctx.lineWidth = 1.2; ctx.stroke();
+    const eating = st.mode === "sniff" && st.lure === "pizza";
+    ctx.save(); ctx.rotate(-.35);
+    // slice: crust at the top, tip pointing down
+    const top = -17, tip = 15, halfW = 15;
+    ctx.beginPath();
+    ctx.moveTo(0, tip);
+    ctx.lineTo(-halfW, top + 5);
+    ctx.quadraticCurveTo(0, top - 5, halfW, top + 5);
+    ctx.closePath();
+    ctx.fillStyle = "#f7c948"; ctx.fill();
+    ctx.strokeStyle = "#c98a2e"; ctx.lineWidth = 1.4; ctx.stroke();
+    // melted cheese shading
+    ctx.fillStyle = "rgba(255,236,150,.7)";
+    ctx.beginPath(); ctx.moveTo(0, tip - 5); ctx.lineTo(-halfW + 4, top + 7); ctx.quadraticCurveTo(0, top + 1, halfW - 4, top + 7); ctx.closePath(); ctx.fill();
+    // crust
+    ctx.beginPath();
+    ctx.moveTo(-halfW - .5, top + 5.5);
+    ctx.quadraticCurveTo(0, top - 6, halfW + .5, top + 5.5);
+    ctx.quadraticCurveTo(0, top + 1.5, -halfW - .5, top + 5.5);
+    ctx.closePath();
+    ctx.fillStyle = "#d08a3c"; ctx.fill(); ctx.strokeStyle = "#8a5520"; ctx.lineWidth = 1.3; ctx.stroke();
+    if (!eating) {
+      ctx.fillStyle = "#c8321f"; ctx.strokeStyle = "#8f1f12"; ctx.lineWidth = .8;
+      [[-5.5, -8], [5.5, -7.5], [0, 1.5]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 3.1, 0, 6.29); ctx.fill(); ctx.stroke(); });
+    } else {
+      // partly eaten: a bite out of the tip
+      ctx.fillStyle = "rgba(255,255,255,.6)";
+      ctx.beginPath(); ctx.arc(1, tip - 3, 6, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#c8321f"; [[-5.5, -8], [5.5, -7.5]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 3.1, 0, 6.29); ctx.fill(); });
+    }
+    ctx.restore();
+    // steam wisps
+    for (let k = 0; k < 3; k++) {
+      const ph = (st.clock * .55 + k / 3) % 1;
+      const bx = -9 + k * 9, by = -16 - ph * 22;
+      ctx.globalAlpha = Math.sin(ph * Math.PI) * .55;
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(bx + 4, by - 5, bx, by - 10);
+      ctx.quadraticCurveTo(bx - 4, by - 15, bx, by - 19);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
   // (#7) ground layer: standby detection fans + triggered warm light pools (drawn under characters)
@@ -2444,12 +2546,14 @@
     ctx.scale(st.face, 1);
     const moving = st.mode === "walk" || st.mode === "sneak" || st.mode === "retreat" || st.mode === "flee";
     const sneak = st.mode === "sneak" || st.mode === "sniff";
+    const eager = sneak && st.lure === "pizza"; // (#11) hurrying to pizza: upright, leaning forward, bouncier stride
     const hideK = sneak ? 0 : st.hide;
     const stride = moving ? Math.sin(st.walkPhase * 2.2) : 0;
-    const bob = moving ? Math.abs(Math.sin(st.walkPhase * 2.2)) * 2.5 : 0;
+    const bob = moving ? Math.abs(Math.sin(st.walkPhase * 2.2)) * (eager && st.mode === "sneak" ? 4.6 : 2.5) : 0;
     ctx.translate(0, -bob);
     ctx.scale(1.6, 1.6);
-    if (sneak) { ctx.rotate(.18); ctx.translate(0, 3); }
+    if (eager && st.mode === "sneak") { ctx.rotate(.2); }
+    else if (sneak) { ctx.rotate(.18); ctx.translate(0, 3); }
     if (hideK > .01) { ctx.rotate(.2 * hideK); ctx.translate(1.5 * hideK, 4.5 * hideK); ctx.scale(1, 1 - .16 * hideK); }
 
     ctx.save(); ctx.translate(-3, 2); ctx.rotate(-stride * .35); ctx.fillStyle = "#4A2E1B"; rr(-4, 0, 8, 13, 4); ctx.fill();
@@ -2471,7 +2575,7 @@
     const eo = (st.mode === "look" || st.mode === "pause") ? st.look * 1.2 : 0;
     ctx.fillStyle = "#1E120A"; ctx.beginPath(); ctx.arc(4.6 + eo, -20.8, .95, 0, 6.29); ctx.arc(8.0 + eo, -20.8, .95, 0, 6.29); ctx.fill();
     ctx.strokeStyle = "#3A2010"; ctx.lineWidth = 1.3; ctx.beginPath();
-    if (st.mode === "sniff") ctx.arc(5.8, -17.6, 1.4, 0, 6.29); else ctx.arc(5.8, -18.2, 2.4, .15, Math.PI - .15);
+    if (st.mode === "sniff" && st.lure !== "pizza") ctx.arc(5.8, -17.6, 1.4, 0, 6.29); else ctx.arc(5.8, -18.2, 2.4, .15, Math.PI - .15);
     ctx.stroke();
     if (st.wake > 0) { ctx.fillStyle = "#fff3b0"; ctx.font = "bold 9px sans-serif"; }
     ctx.restore();
@@ -2483,7 +2587,7 @@
     let arm;
     if (waving) arm = -2.3 + Math.sin(st.clock * 14) * .45;
     else if (st.mode === "snack") arm = -1.9 + Math.sin(st.modeT * 5) * .5;
-    else if (st.mode === "sniff") arm = -1.2;
+    else if (st.mode === "sniff") arm = st.lure === "pizza" ? -1.7 + Math.sin(st.modeT * 9) * .35 : -1.2;
     else arm = stride * .45 - .15;
     ctx.rotate(arm); ctx.fillStyle = "#5E381F"; rr(-3.5, 0, 7, 15, 3.5); ctx.fill();
     if (st.mode === "snack") { ctx.fillStyle = "#d61f3c"; ctx.beginPath(); ctx.arc(0, 16, 3, 0, 6.29); ctx.fill(); }
@@ -3102,7 +3206,7 @@
       b.dataset.tip = m.hs === "inside" ? nm + " — come outside" : sel ? nm + " — go inside" : m.hs === "returning" ? nm + " — come back outside" : nm + " — select";
       b.setAttribute("aria-label", b.dataset.tip); });
     const setP = (id, on) => { const b = $(id); if (b) b.setAttribute("aria-pressed", String(on)); };
-    setP("#bf-radar", st.radar); setP("#bf-shield", st.shield); setP("#bf-cookie", st.cookie);
+    setP("#bf-radar", st.radar); setP("#bf-shield", st.shield); setP("#bf-cookie", st.cookie); setP("#bf-pizza", st.pizza);
     SENSORS.forEach(s => { setP("#bf-s-" + s.id, s.active); const b = $("#bf-s-" + s.id); if (b) b.classList.toggle("trig", s.active && s.lit > .3); });
   }
 
@@ -3152,6 +3256,7 @@
     if (tabby.hs !== "inside" && Math.abs(wx - tabby.x) < 30 && wy < tabby.y + 10 && wy > tabby.y - 50) { if (tabby.hs === "outside") fam.sel = "tabby"; return; }
     for (const sn of SENSORS) if (dist(wx, wy, sn.mx, sn.my) < 17) { sn.active = !sn.active; return; }
     if (st.cookie && dist(wx, wy, COOKIE.x, COOKIE.y) < 26) { st.cookie = false; return; }
+    if (st.pizza && dist(wx, wy, PIZZA.x, PIZZA.y) < 26) { st.pizza = false; return; }
     if (inHouseBox(wx, wy)) { onHouse(); return; }
     const m = fam.sel ? famById(fam.sel) : null;
     if (!m || m.hs !== "outside") return;
@@ -3173,6 +3278,7 @@
   }
   on("#bf-lights", () => { day.lights = !day.lights; });
   on("#bf-cookie", () => { st.cookie = !st.cookie; if (st.cookie) { st.cookieTimer = 4; st.cookieEaten = 0; } });
+  on("#bf-pizza", () => { st.pizza = !st.pizza; if (st.pizza) st.pizzaTimer = PIZZA_DELAY; });
   SENSORS.forEach(s => on("#bf-s-" + s.id, () => { s.active = !s.active; }));
   ["mom", "dad", "kid", "tabby"].forEach(id => on("#bf-f-" + id, () => tapFamButton(id)));
 
@@ -3227,7 +3333,7 @@
   if (wantsBigfoot) enterBigfoot(location.hash !== "#bigfoot");
 
   window.__bigfootDebug = {
-    state: () => ({ hide: +st.hide.toFixed(2), coverHops: st.coverHops, cover: st.cover ? st.cover.kind : null, nearCover: Math.round(nearCover()), pauses: st.pauses, pauseIn: +st.pauseIn.toFixed(1), mode: st.mode, x: Math.round(st.x), y: Math.round(st.y), route: st.route, speed: st.speed, cookie: st.cookie, shield: st.shield, visible: st.visible }),
+    state: () => ({ hide: +st.hide.toFixed(2), coverHops: st.coverHops, cover: st.cover ? st.cover.kind : null, nearCover: Math.round(nearCover()), pauses: st.pauses, pauseIn: +st.pauseIn.toFixed(1), mode: st.mode, x: Math.round(st.x), y: Math.round(st.y), route: st.route, speed: st.speed, cookie: st.cookie, pizza: st.pizza, lure: st.lure, shield: st.shield, visible: st.visible }),
     nap: () => { setMode("nap", 30); },
     snack: () => { setMode("snack", 20); },
     look: () => { setMode("look", 20); },
