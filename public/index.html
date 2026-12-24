@@ -1382,6 +1382,112 @@
     BRIDGE.y = best.y;
   })();
 
+  /* (#12) Trees, mushrooms and other land-only props belong on dry land, never in the river.
+     Any that were placed in the water or on the wet banks are moved straight out to the nearer
+     bank, onto dry ground a comfortable margin past the wet-bank edge. Props already on dry
+     land are left where they are. Reeds, cattails, river stones and the footbridge stay. */
+  (function () {
+    const nearestRiver = (x, y) => {
+      let bi = 0, bd = 1e9;
+      for (let i = 0; i < RIVER.length; i++) { const d = dist(x, y, RIVER[i].x, RIVER[i].y); if (d < bd) { bd = d; bi = i; } }
+      return RIVER[bi];
+    };
+    // signed clearance of (x,y) past the outer edge of the wet bank (negative = in water or on wet bank)
+    const bankClearance = (x, y) => {
+      const p = nearestRiver(x, y);
+      const o = (x - p.x) * p.nx + (y - p.y) * p.ny;
+      const edge = (o >= 0 ? p.wl + p.el : p.wr + p.er) + 13;
+      return Math.abs(o) - edge;
+    };
+    const blocked = (x, y, pad) =>
+      dist(x, y, BRIDGE.x, BRIDGE.y) < 62 + pad ||
+      dist(x, y, HOME.x, HOME.y) < 70 + pad ||
+      (x > YARD_BOX_SAFE.x1 - pad && x < YARD_BOX_SAFE.x2 + pad && y > YARD_BOX_SAFE.y1 - pad && y < YARD_BOX_SAFE.y2 + pad) ||
+      dist(x, y, PIZZA.x, PIZZA.y) < 26 + pad ||
+      dist(x, y, COOKIE.x, COOKIE.y) < 26 + pad ||
+      dist(x, y, CAVE.x, CAVE.y) < 64 + pad;
+    const YARD_BOX_SAFE = { x1: HOME.x - 78, x2: HOME.x + 78, y1: HOME.y - 118, y2: HOME.y - 30 };
+    // Move obj out to dry land on its nearer side. margin = clear dry ground wanted past the wet bank.
+    // spread = extra inland scatter so relocated props do not line up along the bank.
+    function toDryLand(obj, margin, spread, pad, keepOutside) {
+      if (bankClearance(obj.x, obj.y) >= margin) return false;
+      const p0 = nearestRiver(obj.x, obj.y);
+      const o0 = (obj.x - p0.x) * p0.nx + (obj.y - p0.y) * p0.ny;
+      const side = o0 >= 0 ? 1 : -1;
+      const a0 = (obj.x - p0.x) * p0.tx + (obj.y - p0.y) * p0.ty;
+      const h = Math.abs(Math.sin(obj.x * 12.9898 + obj.y * 78.233)) % 1; // deterministic scatter
+      for (let attempt = 0; attempt < 14; attempt++) {
+        const extra = spread * h * Math.max(0, 1 - attempt * 0.25);
+        const slide = attempt === 0 ? 0 : (attempt % 2 ? 1 : -1) * Math.ceil(attempt / 2) * 22;
+        const p = nearestRiver(p0.x + p0.tx * (a0 + slide), p0.y + p0.ty * (a0 + slide));
+        const edge = (side > 0 ? p.wl + p.el : p.wr + p.er) + 13;
+        const o = side * (edge + margin + extra);
+        const x = p.x + p.tx * slide + p.nx * o, y = p.y + p.ty * slide + p.ny * o;
+        if (bankClearance(x, y) < margin - 0.5) continue;
+        if (blocked(x, y, pad)) continue;
+        if (keepOutside && x > -12 && x < WW + 12 && y > -12 && y < WH + 12) continue;
+        obj.x = x; obj.y = y;
+        return true;
+      }
+      return false;
+    }
+    trees.forEach(t => toDryLand(t, 12, 26, t.s * 0.6, false));
+    // Pines are drawn upward from their base (tip at y - 1.9*s), so a tree on the south bank can
+    // stand on dry land while its crown leans out over the water. Shift such trees further inland
+    // until the whole crown is clear of the wet bank.
+    const sideOf = (x, y) => { const p = nearestRiver(x, y); return ((x - p.x) * p.nx + (y - p.y) * p.ny) >= 0 ? 1 : -1; };
+    const crownClear = (t) => {
+      for (let k = 0; k <= 6; k++) if (bankClearance(t.x, t.y - 1.9 * t.s * k / 6) < 4) return false;
+      return true;
+    };
+    function clearCrown(t, keepOutside) {
+      if (sideOf(t.x, t.y) < 0 || crownClear(t)) return;
+      for (let step = 1; step <= 40; step++) {
+        const y = t.y + step * 3;
+        if (crownClear({ x: t.x, y, s: t.s }) && bankClearance(t.x, y) >= 12 && !blocked(t.x, y, t.s * 0.6) &&
+            !(keepOutside && t.x > -12 && t.x < WW + 12 && y > -12 && y < WH + 12)) { t.y = y; return; }
+      }
+    }
+    trees.forEach(t => clearCrown(t, false));
+    shrooms.forEach(m => toDryLand(m, 10, 18, 8, false));
+    flowers.forEach(f => toDryLand(f, 8, 22, 5, false));
+    rocks.forEach(r => toDryLand(r, 10, 10, 22 * r.s, false));
+    // Logs are long (about 98 units) and the west log lies tilted, so check the whole log shape.
+    const logClear = (l, horiz) => {
+      const ang = horiz ? 0 : .3;
+      for (let lx = -46; lx <= 52; lx += 4) for (const ly of [-16, -1, 12]) {
+        const x = l.x + lx * Math.cos(ang) - ly * Math.sin(ang), y = l.y + lx * Math.sin(ang) + ly * Math.cos(ang);
+        if (bankClearance(x, y) < 6) return false;
+      }
+      return true;
+    };
+    LOGS.forEach((l, i) => {
+      toDryLand(l, 10, 0, 30, false);
+      for (let step = 0; step < 40 && !logClear(l, i === 0); step++) {
+        const side = sideOf(l.x, l.y);
+        const p = nearestRiver(l.x, l.y);
+        l.x += p.nx * side * 3; l.y += p.ny * side * 3;
+      }
+    });
+    // Keep the west log visible: trees moved onto the north bank can stand in front of it.
+    // If a tree overlaps the log, step the log further inland (still on dry land) until it is clear.
+    (function () {
+      const l = LOGS[1];
+      const overlapsTree = () => trees.some(t => Math.abs(t.x - l.x) < 46 + t.s * 0.7 && t.y > l.y - 14 && t.y - t.s * 1.9 < l.y + 14);
+      for (let step = 0; step < 30 && overlapsTree(); step++) {
+        const side = sideOf(l.x, l.y);
+        const p = nearestRiver(l.x, l.y);
+        l.x += p.nx * side * 3; l.y += p.ny * side * 3;
+      }
+    })();
+    BERRIES.forEach(b => toDryLand(b, 10, 0, 30, false));
+    const outsideMap = (o, m) => o.y < -m || o.y > WH + m || o.x < -m || o.x > WW + m;
+    marginTrees.forEach(t => { if (outsideMap(t, 10)) { toDryLand(t, 12, 30, t.s * 0.6, true); clearCrown(t, true); } });
+    marginFlowers.forEach(f => { if (outsideMap(f, 0)) toDryLand(f, 8, 22, 5, true); });
+    trees.sort((a, b) => a.y - b.y);
+    marginTrees.sort((a, b) => a.y - b.y);
+  })();
+
   function startRoute(idx, fromX, fromY) {
     st.route = idx % ROUTES.length;
     const R = ROUTES[st.route];
@@ -3147,8 +3253,8 @@
     drawClueRipples();
     drawFloodGround();
     flowers.forEach(drawFlower);
-    marginTrees.forEach(t => { if ((t.y < -10 || t.y > WH + 10 || t.x < -10 || t.x > WW + 10) && riverDist(t.x, t.y + 2) > 44) drawPine(t); });
-    marginFlowers.forEach(f => { if ((f.y < 0 || f.y > WH || f.x < 0 || f.x > WW) && riverDist(f.x, f.y) > 40) drawFlower(f); });
+    marginTrees.forEach(t => { if (t.y < -10 || t.y > WH + 10 || t.x < -10 || t.x > WW + 10) drawPine(t); }); // (#12) river trees were moved onto land, not hidden
+    marginFlowers.forEach(f => { if (f.y < 0 || f.y > WH || f.x < 0 || f.x > WW) drawFlower(f); }); // (#12) river flowers were moved onto land, not hidden
     shrooms.forEach(drawShroom);
     drawFamTargets();
     // draw trees & characters in depth order
